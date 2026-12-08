@@ -65,9 +65,28 @@ powershell -ExecutionPolicy Bypass -File scripts/screenshots.ps1
 
 Chart.js 4.4.1 is bundled in `static/vendor/`, so the dashboard also works offline. If the bundled file is missing, the page loads it from cdnjs instead.
 
-### Deploying to Render
+### Live demo on GitHub Pages
 
-The repository includes `render.yaml` (a Render Blueprint), a `Procfile` and `wsgi.py` (the production entry point, served by gunicorn).
+**https://atharva-in-bits.github.io/Larpmaxxing/**
+
+GitHub Pages can only serve static files, so the published site runs the unchanged Python backend inside the visitor's browser with [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly). `static/js/pyodide-bridge.js` loads Python, SQLite, Flask and this project's source code. It then answers the dashboard's `/api/...` requests through the Flask test client instead of the network. Consequences:
+
+- The site is always on and costs nothing; there is no server to sleep.
+- The first visit downloads about 15 MB (Python runtime) and takes several seconds to start. Later visits load from the browser cache.
+- Each visitor gets a private in-memory database, seeded with the 7 scenarios on every page load. Nothing is shared between visitors or kept after a reload.
+
+`.github/workflows/pages.yml` runs the tests, builds the site with `python scripts/build_static.py` and publishes it on every push to `main`. One-time setup: in the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+
+To preview the static build locally:
+
+```bash
+python scripts/build_static.py --out _preview/Larpmaxxing
+python -m http.server 8077 --directory _preview      # open http://127.0.0.1:8077/Larpmaxxing/
+```
+
+### Alternative: deploying the Flask server to Render
+
+The repository also includes `render.yaml` (a Render Blueprint), a `Procfile` and `wsgi.py` (the production entry point, served by gunicorn).
 
 1. Push this repository to GitHub.
 2. In Render, choose **New → Blueprint**, select the repository and click **Apply**.

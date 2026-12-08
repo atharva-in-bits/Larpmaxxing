@@ -84,7 +84,8 @@ async function main() {
   await send("Page.navigate", { url: BASE + "/?theme=light" });
 
   await check("dashboard loads, Chart.js present, KPIs rendered", async () => {
-    await waitFor("window.Chart && document.querySelectorAll('#kpis .kpi').length === 6");
+    // generous timeout: the GitHub Pages build first downloads and starts Pyodide
+    await waitFor("window.Chart && document.querySelectorAll('#kpis .kpi').length === 6", 120000);
     return `${await evaluate("Object.keys(Chart.instances).length")} charts instantiated`;
   });
 
@@ -125,7 +126,8 @@ async function main() {
 
   await check("CSV export link serves labelled dataset", async () => {
     const href = await evaluate("document.querySelector('#csvLink').href");
-    const body = await (await fetch(href)).text();
+    // fetch from inside the page so the static (Pyodide) build can answer it too
+    const body = await evaluate(`fetch(${JSON.stringify(href)}).then((r) => r.text())`);
     if (!body.startsWith("# SIMULATED DATA")) throw new Error("unexpected CSV");
     return `${body.split("\n").length - 3} data rows`;
   });

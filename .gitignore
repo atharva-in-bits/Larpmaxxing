@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 database/*.db
 .idea/workspace.xml
+_site/
+_preview/
