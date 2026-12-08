@@ -1,7 +1,6 @@
-"""Module 9 - Evaluation metrics on labelled SIMULATED data.
-
-Positive class = rogue (label 1). A prediction is positive when the
-classification counts as an alert (see classifier.is_positive).
+"""Detection rate, FPR, accuracy, precision, recall and F1 on the simulated
+labelled data. A rogue observation (label 1) is the positive class; a
+prediction counts as positive if classifier.is_positive() says so.
 """
 from detection.classifier import is_positive
 

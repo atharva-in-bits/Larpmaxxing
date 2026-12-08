@@ -1,11 +1,11 @@
-"""Module 4 - Detection engine.
+"""Runs the rules over observations and rolls results up per cell.
 
-Observation level:   score = min(100, sum of weights of fired indicators)
-                     class = classify(score, #distinct categories)
-Cell level:          observations are grouped by broadcast fingerprint
-                     (PLMN, NCI, PCI, TAC, ARFCN). The cell score is the k-th
-                     highest per-UE maximum score (k = min_ue_corroboration),
-                     so one UE alone cannot raise a full-strength cell alert.
+Per observation: score = min(100, sum of fired rule weights), then classify
+using the score and how many different evidence categories fired.
+
+Per cell: group observations by (PLMN, NCI, PCI, TAC, ARFCN). The cell score
+is the k-th highest per-UE max score (k = min_ue_corroboration), so a single
+UE can't raise a full alert on its own.
 """
 import time
 from collections import defaultdict

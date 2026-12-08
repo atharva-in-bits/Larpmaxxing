@@ -60,8 +60,7 @@ def render_index():
                       '<script src="static/js/pyodide-bridge.js"></script>', html)
     if n != 1:
         raise SystemExit("could not find the dashboard.js script tag in the rendered page")
-    html = html.replace("SIMULATED DATA &mdash; not real-world measurements",
-                        "SIMULATED DATA &mdash; runs in your browser")
+    html = html.replace(">Simulated data</span>", ">Simulated data &middot; runs in your browser</span>")
     return html
 
 

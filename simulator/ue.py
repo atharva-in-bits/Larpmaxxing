@@ -1,10 +1,9 @@
-"""Module 3 - UE Simulator.
+"""Simulated phones (UEs).
 
-Simulates mobile users that move through the service area, measure the cells
-around them (cell discovery), select a serving cell, attempt registration and
-report what they observed. Each report is an *observation record*; the
-ground-truth label of the transmitting station is attached for evaluation
-only and is stripped before the detection engine sees the record.
+Each UE walks around the area, measures nearby cells, picks one, sometimes
+tries to register, and reports what it saw. Those reports are the observation
+records. The true label of the station is kept for evaluation, but the
+detection engine drops it before looking at the record.
 """
 import math
 

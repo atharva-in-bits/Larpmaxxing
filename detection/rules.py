@@ -1,15 +1,11 @@
-"""Module 4 - Rule-based anomaly indicators.
+"""Detection rules R1-R10.
 
-Every rule inspects ONE observation (plus the authorized registry) and returns
-zero or more *indicators*. An indicator carries:
-    rule      - machine id (also the key of its weight in the config)
-    category  - the independent evidence family it belongs to
-    weight    - contribution to the anomaly score
-    detail    - human-readable explanation
+Each rule looks at one observation (and the authorized registry) and returns a
+list of indicators: rule id, category, weight and a short explanation.
 
-Categories matter: the classifier only allows "High Risk" when indicators from
-at least `min_categories_high_risk` DIFFERENT categories agree, so no single
-indicator (however strong) is treated as proof of a rogue base station.
+The category matters because High Risk needs indicators from at least
+`min_categories_high_risk` different categories. One indicator on its own is
+never treated as proof of a rogue station.
 """
 import config
 from common import radio

@@ -1,4 +1,4 @@
-"""Module 5 - Threat classification (Normal / Suspicious / High Risk)."""
+"""Turns a score into Normal / Suspicious / High Risk."""
 
 NORMAL, SUSPICIOUS, HIGH_RISK = "Normal", "Suspicious", "High Risk"
 LEVELS = [NORMAL, SUSPICIOUS, HIGH_RISK]

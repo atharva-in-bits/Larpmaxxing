@@ -1,11 +1,8 @@
-"""Central configuration for the 5G Rogue Base Station Detection System.
+"""Settings for the simulator and default detection settings.
 
-Everything in DEFAULT_DETECTION_CONFIG can be changed at runtime from the
-dashboard (stored in the SQLite `config` table); these values are only the
-factory defaults.
-
-ALL DATA IN THIS PROJECT IS SIMULATED. No radio hardware is used and no real
-network is observed.
+The detection settings here are just the defaults; the dashboard saves edited
+values to the `config` table in SQLite. Everything is simulated, no radio
+hardware or real network is involved.
 """
 import os
 

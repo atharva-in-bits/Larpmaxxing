@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS ue_observations (
     emergency            INTEGER NOT NULL DEFAULT 0,
     dl_throughput_mbps   REAL,
     latency_ms           REAL,
-    -- ground truth (NEVER passed to the detection engine)
+    -- ground truth (never passed to the detection engine)
     source_uid           TEXT NOT NULL,
     label                INTEGER NOT NULL
 );

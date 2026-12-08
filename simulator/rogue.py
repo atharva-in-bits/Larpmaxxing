@@ -1,14 +1,13 @@
-"""Module 2 - Rogue Base Station Simulator (SOFTWARE ONLY).
+"""Rogue base station profiles.
 
-Produces *records* describing an unauthorized gNB and the protocol outcomes a
-UE would observe when it meets one. Nothing here generates radio signals,
-interacts with real devices or networks, or implements any attack technique;
-it only emits labelled data for testing the detector.
+A rogue station here is just a record plus the outcomes a phone would see when
+it meets one (failed authentication, null ciphering, a reject, ...). Nothing is
+transmitted; this only generates labelled test data for the detector.
 
-Each profile reflects a threat behaviour from the 5G false-base-station threat
-model (3GPP TS 33.501 / TR 33.809): spoofed identity, unexpected PLMN, failing
-authentication (rogue cannot compute a valid AUTN without the subscriber key),
-null security, identity solicitation, reject-cause DoS and RAT downgrade.
+The profiles follow the false base station behaviours in 3GPP TS 33.501 and
+TR 33.809: unknown or cloned identity, foreign PLMN, failed AKA (the rogue
+doesn't have the subscriber key), null security, identity requests in clear,
+reject-cause DoS and downgrade to 2G/3G.
 """
 import config
 from simulator.models import BaseStation, make_nci

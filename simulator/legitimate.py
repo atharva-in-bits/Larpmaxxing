@@ -1,8 +1,6 @@
-"""Module 1 - Legitimate Base Station Simulator.
-
-Builds the authorized (operator-owned) gNB deployment: a 4 x 3 grid of home
-network cells plus two roaming-partner cells. The same deployment is exported
-as the *authorized registry* that the detection engine trusts.
+"""The legitimate network: 12 home cells on a 4x3 grid plus 2 roaming-partner
+cells. We export the same deployment as the registry of authorized cells that
+the detector checks against.
 """
 import random
 

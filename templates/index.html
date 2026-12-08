@@ -18,11 +18,11 @@
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 4 9v7c0 6.6 5.1 11.3 12 12 6.9-.7 12-5.4 12-12V9L16 4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5a5 5 0 0 1 10 0M8.5 14a8.6 8.6 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>
     <div>
       <h1>5G Rogue Base Station Detection</h1>
-      <p class="sub">Defensive educational simulation &middot; threat-model based anomaly detection</p>
+      <p class="sub">Simulated 5G network &middot; rule-based detection of fake base stations</p>
     </div>
   </div>
   <div class="top-actions">
-    <span class="sim-badge" title="All data on this dashboard is produced by a software simulator">SIMULATED DATA &mdash; not real-world measurements</span>
+    <span class="sim-badge" title="Everything on this dashboard comes from our software simulator">Simulated data</span>
     <button id="themeBtn" class="btn ghost" aria-label="Toggle colour theme">Theme</button>
   </div>
 </header>
@@ -97,7 +97,7 @@
   <!-- ============================ ALERTS ============================ -->
   <section id="tab-alerts" class="tabpane">
     <div class="card">
-      <div class="card-h"><h2>Security alerts (cell level, UE-corroborated)</h2><span class="hint">“Sim label” is simulator ground truth, shown only for evaluation</span></div>
+      <div class="card-h"><h2>Security alerts (cell level, UE-corroborated)</h2><span class="hint">“Sim label” is the simulator's ground truth, shown for evaluation</span></div>
       <div class="table-wrap"><table id="alertsTable"></table></div>
     </div>
   </section>
@@ -125,7 +125,7 @@
 
   <!-- ============================ EVALUATION ============================ -->
   <section id="tab-evaluation" class="tabpane">
-    <div class="notice">These metrics are computed on <strong>labelled simulated datasets</strong> produced by this project's simulator. They describe the detector's behaviour on the simulation model only and are <strong>not real-world measurements</strong>.</div>
+    <div class="notice">These numbers come from the simulator's labelled data, not from a real network. They show how the detector does on our model, nothing more.</div>
     <div class="kpis" id="evalKpis"></div>
     <div class="grid">
       <div class="card span-2">
@@ -188,7 +188,7 @@
   </section>
 </main>
 
-<footer>Educational defensive simulation. No radio transmission, interception or network access is performed. Threat model: 5G false/rogue base station (3GPP TS 33.501, TR 33.809).</footer>
+<footer>Student project. Nothing here transmits radio signals or connects to a real network. Threat model based on 3GPP TS 33.501 and TR 33.809.</footer>
 
 <div id="drawer" class="drawer" hidden>
   <div class="drawer-inner card">

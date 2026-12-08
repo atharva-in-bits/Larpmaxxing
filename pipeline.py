@@ -1,4 +1,5 @@
-"""Integration layer: simulate -> store -> detect -> classify -> alert -> evaluate."""
+"""Glue code: simulate a scenario, store it, run detection, raise alerts and
+compute metrics."""
 import json
 from datetime import datetime, timezone
 
