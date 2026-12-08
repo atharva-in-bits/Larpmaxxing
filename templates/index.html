@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rogue gNB Detection</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 4 8v8c0 6.6 5.1 11.6 12 13 6.9-1.4 12-6.4 12-13V8L16 3Z' fill='%23257de0'/%3E%3Ccircle cx='16' cy='17' r='3' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script>
+    // fall back to CDN if the vendored copy is missing
+    if (!window.Chart) document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"><\/script>');
+  </script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 4 9v7c0 6.6 5.1 11.3 12 12 6.9-.7 12-5.4 12-12V9L16 4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5a5 5 0 0 1 10 0M8.5 14a8.6 8.6 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>
+    <div>
+      <h1>5G Rogue Base Station Detection</h1>
+      <p class="sub">Defensive educational simulation &middot; threat-model based anomaly detection</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="sim-badge" title="All data on this dashboard is produced by a software simulator">SIMULATED DATA &mdash; not real-world measurements</span>
+    <button id="themeBtn" class="btn ghost" aria-label="Toggle colour theme">Theme</button>
+  </div>
+</header>
+
+<section class="controls card">
+  <div class="ctrl-row">
+    <label>Scenario
+      <select id="scenarioSel"></select>
+    </label>
+    <label class="seed">Seed
+      <input id="seedInput" type="number" placeholder="default">
+    </label>
+    <button id="runBtn" class="btn primary">Run scenario</button>
+    <button id="runAllBtn" class="btn">Run all scenarios</button>
+    <button id="resetBtn" class="btn danger">Clear history</button>
+    <span class="spacer"></span>
+    <label>Viewing run
+      <select id="runSel"></select>
+    </label>
+  </div>
+  <p id="scenarioDesc" class="desc"></p>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="overview" class="tab active">Overview</button>
+  <button data-tab="alerts" class="tab">Alerts <span id="alertCount" class="pill"></span></button>
+  <button data-tab="stations" class="tab">Base stations</button>
+  <button data-tab="observations" class="tab">UE observations</button>
+  <button data-tab="evaluation" class="tab">Evaluation</button>
+  <button data-tab="config" class="tab">Configuration</button>
+  <button data-tab="history" class="tab">Detection history</button>
+</nav>
+
+<main>
+  <!-- ============================ OVERVIEW ============================ -->
+  <section id="tab-overview" class="tabpane active">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card span-2">
+        <div class="card-h"><h2>Simulated network map</h2><span class="hint">Cells coloured by detection verdict &middot; UEs at last step</span></div>
+        <div class="chart tall"><canvas id="mapChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Observation classification</h2></div>
+        <div class="chart"><canvas id="classChart"></canvas></div>
+        <div class="mini-stats" id="eventStats"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Anomaly score distribution</h2><span class="hint">dashed = thresholds</span></div>
+        <div class="chart"><canvas id="histChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Indicator categories triggered</h2></div>
+        <div class="chart"><canvas id="catChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Anomaly score over time</h2></div>
+        <div class="chart"><canvas id="timeChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Mean DL throughput by class</h2><span class="hint">simulated Mbps</span></div>
+        <div class="chart"><canvas id="thrChart"></canvas></div>
+      </div>
+      <div class="card span-2">
+        <div class="card-h"><h2>Current run detection performance</h2><span class="hint" id="perfHint"></span></div>
+        <div id="runPerf" class="perf-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ALERTS ============================ -->
+  <section id="tab-alerts" class="tabpane">
+    <div class="card">
+      <div class="card-h"><h2>Security alerts (cell level, UE-corroborated)</h2><span class="hint">“Sim label” is simulator ground truth, shown only for evaluation</span></div>
+      <div class="table-wrap"><table id="alertsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ============================ STATIONS ============================ -->
+  <section id="tab-stations" class="tabpane">
+    <div class="card">
+      <div class="card-h"><h2>Simulated base stations in this run</h2></div>
+      <div class="table-wrap"><table id="stationsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ============================ OBSERVATIONS ============================ -->
+  <section id="tab-observations" class="tabpane">
+    <div class="card">
+      <div class="card-h"><h2>UE observation records</h2>
+        <label class="inline">Filter
+          <select id="obsFilter"><option value="">All (top 200 by score)</option><option>High Risk</option><option>Suspicious</option><option>Normal</option></select>
+        </label>
+        <a id="csvLink" class="btn ghost sm" href="#">Export labelled CSV</a>
+      </div>
+      <div class="table-wrap"><table id="obsTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ============================ EVALUATION ============================ -->
+  <section id="tab-evaluation" class="tabpane">
+    <div class="notice">These metrics are computed on <strong>labelled simulated datasets</strong> produced by this project's simulator. They describe the detector's behaviour on the simulation model only and are <strong>not real-world measurements</strong>.</div>
+    <div class="kpis" id="evalKpis"></div>
+    <div class="grid">
+      <div class="card span-2">
+        <div class="card-h"><h2>Detection performance per scenario</h2><span class="hint">observation level, latest run of each scenario</span></div>
+        <div class="chart"><canvas id="evalChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>False-positive rate per scenario</h2><span class="hint">% of legitimate observations flagged</span></div>
+        <div class="chart"><canvas id="fprChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Detection execution time</h2><span class="hint">µs per observation</span></div>
+        <div class="chart"><canvas id="timeEvalChart"></canvas></div>
+      </div>
+      <div class="card span-2">
+        <div class="card-h"><h2>How the metrics are defined</h2></div>
+        <ul class="defs">
+          <li><b>Positive</b> = an observation (or cell) transmitted by a simulated rogue station (ground-truth label 1). A prediction is positive when its class is <i>Suspicious</i> or <i>High Risk</i> (configurable: High Risk only).</li>
+          <li><b>Detection rate</b> = Recall = TP / (TP + FN) &nbsp;·&nbsp; <b>False-positive rate</b> = FP / (FP + TN)</li>
+          <li><b>Accuracy</b> = (TP + TN) / N &nbsp;·&nbsp; <b>Precision</b> = TP / (TP + FP) &nbsp;·&nbsp; <b>F1</b> = 2PR / (P + R)</li>
+          <li><b>n/a</b>: detection rate and recall are undefined for scenarios with no rogue station (TP + FN = 0).</li>
+          <li><b>Execution time</b> is measured with <code>time.perf_counter()</code> around the rule evaluation of each observation, on this machine, in the Python process.</li>
+          <li>Observation-level misses in “Authentication failure” are expected: an exact co-located clone is indistinguishable from the real cell in passive measurements; only UEs that try to register see the AKA failure.</li>
+        </ul>
+      </div>
+      <div class="card span-3">
+        <div class="card-h"><h2>Per-scenario results</h2></div>
+        <div class="table-wrap"><table id="evalTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONFIG ============================ -->
+  <section id="tab-config" class="tabpane">
+    <form id="cfgForm" class="card">
+      <div class="card-h"><h2>Detection configuration</h2><span class="hint">Saving re-runs detection on every stored run</span></div>
+      <div class="cfg-grid">
+        <fieldset><legend>Classification thresholds</legend><div id="cfgThresholds"></div></fieldset>
+        <fieldset><legend>Rule parameters</legend><div id="cfgParams"></div>
+          <label class="field">Positive class for evaluation
+            <select name="positive_class"><option value="suspicious">Suspicious + High Risk</option><option value="high_risk">High Risk only</option></select>
+          </label>
+        </fieldset>
+        <fieldset class="wide"><legend>Rule weights (score contribution, 0–100)</legend><div id="cfgWeights" class="weights"></div></fieldset>
+      </div>
+      <div class="ctrl-row">
+        <button type="submit" class="btn primary">Save &amp; re-evaluate</button>
+        <button type="button" id="cfgReset" class="btn">Restore defaults</button>
+        <span id="cfgMsg" class="hint"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============================ HISTORY ============================ -->
+  <section id="tab-history" class="tabpane">
+    <div class="card">
+      <div class="card-h"><h2>Detection history</h2><span class="hint">click a row to view that run</span></div>
+      <div class="table-wrap"><table id="historyTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>Educational defensive simulation. No radio transmission, interception or network access is performed. Threat model: 5G false/rogue base station (3GPP TS 33.501, TR 33.809).</footer>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-inner card">
+    <button class="btn ghost sm close" id="drawerClose">Close</button>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+// End-to-end browser test of the running dashboard via the Chrome DevTools Protocol.
+// Drives a real (headless) Microsoft Edge / Chromium: clicks buttons, edits config,
+// opens the drawer, and fails on any uncaught JS error.
+//
+// Usage (app must be running on :5000):
+//   node --experimental-websocket scripts/e2e_browser_test.mjs     (Node 20)
+//   node scripts/e2e_browser_test.mjs                              (Node >= 22)
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const BASE = process.env.RBS_URL || "http://127.0.0.1:5000";
+const PORT = 9333;
+const OUT = "docs/screenshots";
+const candidates = [
+  process.env.BROWSER,
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "/usr/bin/chromium", "/usr/bin/google-chrome",
+].filter(Boolean);
+const browserPath = candidates.find((p) => existsSync(p));
+if (!browserPath) { console.error("No Chromium-based browser found"); process.exit(2); }
+
+const profile = mkdtempSync(join(tmpdir(), "rbs-cdp-"));
+const browser = spawn(browserPath, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${PORT}`,
+  `--user-data-dir=${profile}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ws, seq = 0;
+const pending = new Map();
+const jsErrors = [];
+const results = [];
+
+function send(method, params = {}) {
+  const id = ++seq;
+  ws.send(JSON.stringify({ id, method, params }));
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+}
+async function evaluate(expr) {
+  const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+async function waitFor(expr, timeout = 15000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    try { if (await evaluate(expr)) return true; } catch (_) { /* not ready */ }
+    await sleep(150);
+  }
+  throw new Error("timeout waiting for: " + expr);
+}
+async function check(name, fn) {
+  try { const detail = await fn(); results.push({ name, ok: true, detail }); console.log(`PASS  ${name}${detail ? "  — " + detail : ""}`); }
+  catch (e) { results.push({ name, ok: false, detail: e.message }); console.log(`FAIL  ${name}  — ${e.message}`); }
+}
+async function screenshot(file) {
+  const r = await send("Page.captureScreenshot", { format: "png" });
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, file), Buffer.from(r.data, "base64"));
+}
+const click = (sel) => evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) throw new Error(${JSON.stringify("missing " + sel)}); el.click(); return true; })()`);
+const text = (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)})?.textContent.trim()`);
+
+async function main() {
+  let target;
+  for (let i = 0; i < 50 && !target; i++) {
+    try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find((t) => t.type === "page"); }
+    catch (_) { await sleep(200); }
+  }
+  if (!target) throw new Error("browser did not expose a page target");
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r));
+  ws.addEventListener("message", (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id).resolve(m.result || {}); pending.delete(m.id); }
+    if (m.method === "Runtime.exceptionThrown") jsErrors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+    if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") jsErrors.push(m.params.args.map((a) => a.value ?? a.description).join(" "));
+    if (m.method === "Log.entryAdded" && m.params.entry.level === "error") jsErrors.push(m.params.entry.text + " " + (m.params.entry.url || ""));
+  });
+  await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: BASE + "/?theme=light" });
+
+  await check("dashboard loads, Chart.js present, KPIs rendered", async () => {
+    await waitFor("window.Chart && document.querySelectorAll('#kpis .kpi').length === 6");
+    return `${await evaluate("Object.keys(Chart.instances).length")} charts instantiated`;
+  });
+
+  await check("run scenario 'Unknown cell identity' from the UI", async () => {
+    const before = await evaluate("document.querySelectorAll('#runSel option').length");
+    await evaluate("document.querySelector('#scenarioSel').value='unknown_cell'; document.querySelector('#scenarioSel').dispatchEvent(new Event('change'))");
+    await click("#runBtn");
+    await waitFor(`document.querySelectorAll('#runSel option').length === ${before + 1} && document.querySelector('#toast').textContent.includes('complete')`);
+    const sel = await evaluate("document.querySelector('#runSel').selectedOptions[0].textContent");
+    if (!sel.includes("Unknown cell")) throw new Error("run selector shows " + sel);
+    const susp = await evaluate("document.querySelectorAll('#kpis .kpi .value')[2].textContent");
+    if (susp !== "1") throw new Error("suspicious cells KPI = " + susp);
+    return `${sel}; suspicious cells KPI = ${susp}`;
+  });
+
+  await check("alerts tab shows a Suspicious alert and acknowledge toggles", async () => {
+    await click('.tab[data-tab="alerts"]');
+    await waitFor("document.querySelector('#tab-alerts').classList.contains('active')");
+    const sev = await text("#alertsTable tbody tr td .badge");
+    if (!sev.includes("Suspicious")) throw new Error("severity " + sev);
+    await click("#alertsTable [data-ack]");
+    await waitFor("document.querySelector('#alertsTable [data-ack]').textContent === 'Acknowledged'");
+    return sev;
+  });
+
+  await check("observation filter + detail drawer", async () => {
+    await click('.tab[data-tab="observations"]');
+    await evaluate("document.querySelector('#obsFilter').value='Suspicious'; document.querySelector('#obsFilter').dispatchEvent(new Event('change'))");
+    await waitFor("[...document.querySelectorAll('#obsTable tbody tr')].length > 0 && [...document.querySelectorAll('#obsTable tbody tr td:nth-child(14)')].every(td => td.textContent.includes('Suspicious'))");
+    const n = await evaluate("document.querySelectorAll('#obsTable tbody tr').length");
+    await click("#obsTable tbody tr.clickable");
+    await waitFor("!document.querySelector('#drawer').hidden && document.querySelector('#drawerBody').textContent.includes('cell_unknown')");
+    await screenshot("09_observation_drawer.png");
+    await click("#drawerClose");
+    await waitFor("document.querySelector('#drawer').hidden");
+    return `${n} Suspicious rows, drawer lists cell_unknown`;
+  });
+
+  await check("CSV export link serves labelled dataset", async () => {
+    const href = await evaluate("document.querySelector('#csvLink').href");
+    const body = await (await fetch(href)).text();
+    if (!body.startsWith("# SIMULATED DATA")) throw new Error("unexpected CSV");
+    return `${body.split("\n").length - 3} data rows`;
+  });
+
+  await check("config change re-evaluates (suspicious threshold 40 -> no alert)", async () => {
+    await click('.tab[data-tab="config"]');
+    await evaluate("document.querySelector('input[name=\"thresholds.suspicious\"]').value = 40");
+    await evaluate("document.querySelector('#cfgForm').requestSubmit()");
+    await waitFor("document.querySelector('#cfgMsg').textContent.startsWith('Saved')");
+    await waitFor("document.querySelectorAll('#kpis .kpi .value')[2].textContent === '0'");
+    const msg = await text("#cfgMsg");
+    await click("#cfgReset");
+    await waitFor("document.querySelector('#cfgMsg').textContent.startsWith('Defaults restored')");
+    await waitFor("document.querySelectorAll('#kpis .kpi .value')[2].textContent === '1'");
+    return msg + " → restored defaults, KPI back to 1";
+  });
+
+  await check("invalid config is rejected with a message", async () => {
+    await evaluate("document.querySelector('input[name=\"thresholds.suspicious\"]').value = 90");
+    await evaluate("document.querySelector('#cfgForm').requestSubmit()");
+    await waitFor("document.querySelector('#cfgMsg').textContent.startsWith('Error')");
+    const m = await text("#cfgMsg");
+    await evaluate("document.querySelector('input[name=\"thresholds.suspicious\"]').value = 25");
+    // the 400 response is the expected outcome of this check, not a page error
+    for (let i = jsErrors.length - 1; i >= 0; i--) if (/400 \(BAD REQUEST\).*\/api\/config/.test(jsErrors[i])) jsErrors.splice(i, 1);
+    return m;
+  });
+
+  await check("history row click switches the viewed run", async () => {
+    await click('.tab[data-tab="history"]');
+    const rows = await evaluate("document.querySelectorAll('#historyTable tbody tr').length");
+    await click("#historyTable tbody tr:last-child");
+    await waitFor("document.querySelector('#tab-overview').classList.contains('active') && document.querySelector('#runSel').selectedOptions[0].textContent.startsWith('#1 ')");
+    return `${rows} runs listed, switched to run #1`;
+  });
+
+  await check("theme toggle switches light/dark and re-renders charts", async () => {
+    const a = await evaluate("document.documentElement.dataset.theme");
+    await click("#themeBtn");
+    const b = await evaluate("document.documentElement.dataset.theme");
+    await click("#themeBtn");
+    if (a === b) throw new Error("theme unchanged");
+    return `${a} → ${b} → ${await evaluate("document.documentElement.dataset.theme")}`;
+  });
+
+  await check("clear history and run all scenarios", async () => {
+    await evaluate("window.confirm = () => true");   // avoid a blocking modal in automation
+    await click("#resetBtn");
+    await waitFor("document.querySelector('#runSel').textContent.includes('No runs yet')");
+    await click("#runAllBtn");
+    await waitFor("document.querySelectorAll('#runSel option').length === 7", 30000);
+    await click('.tab[data-tab="evaluation"]');
+    await waitFor("document.querySelectorAll('#evalTable tbody tr').length === 8");
+    return "7 runs created, evaluation table has 7 scenarios + pooled row";
+  });
+
+  await check("phone width (390px) has no horizontal page scroll", async () => {
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await click('.tab[data-tab="overview"]');
+    await sleep(600);
+    const sw = await evaluate("document.documentElement.scrollWidth");
+    await screenshot("10_mobile_overview.png");
+    if (sw > 390) throw new Error("scrollWidth " + sw);
+    return `scrollWidth ${sw}px`;
+  });
+
+  await check("no uncaught JavaScript errors", async () => {
+    if (jsErrors.length) throw new Error(jsErrors.join(" | "));
+    return "0 errors";
+  });
+}
+
+main().catch((e) => { console.error("FATAL", e); results.push({ ok: false }); })
+  .finally(() => {
+    try { ws && ws.close(); } catch (_) { /* ignore */ }
+    browser.kill();
+    setTimeout(() => { try { rmSync(profile, { recursive: true, force: true }); } catch (_) { /* ignore */ } }, 500);
+    const failed = results.filter((r) => !r.ok).length;
+    console.log(`\n${results.length - failed}/${results.length} browser checks passed`);
+    process.exitCode = failed ? 1 : 0;
+  });

@@ -1,0 +1,1824 @@
+{
+  "data_source": "SIMULATED",
+  "scenarios": {
+    "normal_network": {
+      "name": "1. Normal legitimate network",
+      "metrics": {
+        "observation_level": {
+          "tp": 0,
+          "fp": 1,
+          "tn": 565,
+          "fn": 0,
+          "total": 566,
+          "detection_rate": null,
+          "false_positive_rate": 0.0018,
+          "accuracy": 0.9982,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null
+        },
+        "cell_level": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 14,
+          "fn": 0,
+          "total": 14,
+          "detection_rate": null,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "timing": {
+          "total_ms": 6.541,
+          "mean_us_per_observation": 10.76,
+          "max_us_per_observation": 191.7,
+          "observations_per_second": 86536.4
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 22,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 1,
+            "obs_count": 8,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 20,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 11,
+            "obs_count": 78,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 65,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 45,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 41,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 9,
+            "obs_count": 74,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 65,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 10,
+            "obs_count": 48,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 58,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 14,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756151809|759|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 759,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 15,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 13,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": []
+    },
+    "unknown_cell": {
+      "name": "2. Unknown cell identity",
+      "metrics": {
+        "observation_level": {
+          "tp": 59,
+          "fp": 0,
+          "tn": 505,
+          "fn": 0,
+          "total": 564,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "cell_level": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 14,
+          "fn": 0,
+          "total": 15,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "timing": {
+          "total_ms": 7.038,
+          "mean_us_per_observation": 11.9,
+          "max_us_per_observation": 1974.1,
+          "observations_per_second": 80138.7
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-01|4237787139|630|258|627264",
+            "plmn": "001-01",
+            "nci": 4237787139,
+            "pci": 630,
+            "score": 30.0,
+            "classification": "Suspicious",
+            "ue_count": 8,
+            "obs_count": 59,
+            "categories": [
+              "cell_identity"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 9,
+            "obs_count": 80,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 40,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 40,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 41,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 39,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 35,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 40,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 66,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 28,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 14,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 13,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 23,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756151809|759|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 759,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 36,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 1,
+            "obs_count": 10,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": [
+        {
+          "severity": "Suspicious",
+          "plmn": "001-01",
+          "nci": 4237787139,
+          "pci": 630,
+          "score": 30.0,
+          "ue_count": 8,
+          "label": 1
+        }
+      ]
+    },
+    "unexpected_plmn": {
+      "name": "3. Unexpected PLMN",
+      "metrics": {
+        "observation_level": {
+          "tp": 55,
+          "fp": 0,
+          "tn": 525,
+          "fn": 0,
+          "total": 580,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "cell_level": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 14,
+          "fn": 0,
+          "total": 15,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "timing": {
+          "total_ms": 6.481,
+          "mean_us_per_observation": 10.5,
+          "max_us_per_observation": 94.7,
+          "observations_per_second": 89492.4
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-99|4275781634|956|260|630000",
+            "plmn": "001-99",
+            "nci": 4275781634,
+            "pci": 956,
+            "score": 35.0,
+            "classification": "Suspicious",
+            "ue_count": 9,
+            "obs_count": 55,
+            "categories": [
+              "plmn"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 20.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 28,
+            "categories": [
+              "location"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 64,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 5.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 25,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756151809|759|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 759,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 37,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 27,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 54,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 43,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 17,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 31,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 25,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 39,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 60,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 41,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 34,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": [
+        {
+          "severity": "Suspicious",
+          "plmn": "001-99",
+          "nci": 4275781634,
+          "pci": 956,
+          "score": 35.0,
+          "ue_count": 9,
+          "label": 1
+        }
+      ]
+    },
+    "auth_failure": {
+      "name": "4. Authentication failure",
+      "metrics": {
+        "observation_level": {
+          "tp": 14,
+          "fp": 0,
+          "tn": 508,
+          "fn": 65,
+          "total": 587,
+          "detection_rate": 0.1772,
+          "false_positive_rate": 0.0,
+          "accuracy": 0.8893,
+          "precision": 1.0,
+          "recall": 0.1772,
+          "f1": 0.3011
+        },
+        "cell_level": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 13,
+          "fn": 0,
+          "total": 14,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "timing": {
+          "total_ms": 5.919,
+          "mean_us_per_observation": 9.33,
+          "max_us_per_observation": 208.1,
+          "observations_per_second": 99175.5
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 35.0,
+            "classification": "Suspicious",
+            "ue_count": 13,
+            "obs_count": 98,
+            "categories": [
+              "authentication",
+              "location"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 37,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 19,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756151809|759|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 759,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 74,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 9,
+            "obs_count": 64,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 22,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 49,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 14,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 30,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 30,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 48,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 61,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 1,
+            "obs_count": 12,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 29,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": [
+        {
+          "severity": "Suspicious",
+          "plmn": "001-01",
+          "nci": 1756184577,
+          "pci": 250,
+          "score": 35.0,
+          "ue_count": 13,
+          "label": 1
+        }
+      ]
+    },
+    "multiple_anomalies": {
+      "name": "5. Multiple simultaneous anomalies",
+      "metrics": {
+        "observation_level": {
+          "tp": 213,
+          "fp": 0,
+          "tn": 359,
+          "fn": 0,
+          "total": 572,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "cell_level": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 14,
+          "fn": 0,
+          "total": 15,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "timing": {
+          "total_ms": 6.163,
+          "mean_us_per_observation": 10.19,
+          "max_us_per_observation": 84.6,
+          "observations_per_second": 92816.5
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-01|4286775299|357|258|630000",
+            "plmn": "001-01",
+            "nci": 4286775299,
+            "pci": 357,
+            "score": 100.0,
+            "classification": "High Risk",
+            "ue_count": 22,
+            "obs_count": 213,
+            "categories": [
+              "authentication",
+              "broadcast_config",
+              "cell_identity",
+              "downgrade",
+              "identity_privacy",
+              "security_config"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 33,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 45,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756151809|759|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 759,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 27,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 12,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 31,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 1,
+            "obs_count": 6,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 58,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 24,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 16,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 25,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 23,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 25,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 17,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 17,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": [
+        {
+          "severity": "High Risk",
+          "plmn": "001-01",
+          "nci": 4286775299,
+          "pci": 357,
+          "score": 100.0,
+          "ue_count": 22,
+          "label": 1
+        }
+      ]
+    },
+    "false_positive_test": {
+      "name": "6. False-positive test (unusual but valid)",
+      "metrics": {
+        "observation_level": {
+          "tp": 0,
+          "fp": 8,
+          "tn": 572,
+          "fn": 0,
+          "total": 580,
+          "detection_rate": null,
+          "false_positive_rate": 0.0138,
+          "accuracy": 0.9862,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null
+        },
+        "cell_level": {
+          "tp": 0,
+          "fp": 1,
+          "tn": 13,
+          "fn": 0,
+          "total": 14,
+          "detection_rate": null,
+          "false_positive_rate": 0.0714,
+          "accuracy": 0.9286,
+          "precision": 0.0,
+          "recall": null,
+          "f1": null
+        },
+        "timing": {
+          "total_ms": 5.971,
+          "mean_us_per_observation": 9.65,
+          "max_us_per_observation": 267.6,
+          "observations_per_second": 97136.2
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-01|1756151809|999|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 999,
+            "score": 28.0,
+            "classification": "Suspicious",
+            "ue_count": 5,
+            "obs_count": 43,
+            "categories": [
+              "cell_identity"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 75,
+            "categories": [
+              "authentication",
+              "downgrade"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 60,
+            "categories": [
+              "authentication"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 43,
+            "categories": [
+              "downgrade"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 54,
+            "categories": [
+              "authentication"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 30,
+            "categories": [
+              "authentication"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 40,
+            "categories": [
+              "authentication",
+              "downgrade"
+            ],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 5.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 57,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 5.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 35,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 5.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 32,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 44,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 13,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 49,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 5,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": [
+        {
+          "severity": "Suspicious",
+          "plmn": "001-01",
+          "nci": 1756151809,
+          "pci": 999,
+          "score": 28.0,
+          "ue_count": 5,
+          "label": 0
+        }
+      ]
+    },
+    "mixed_evaluation": {
+      "name": "7. Mixed labelled evaluation set",
+      "metrics": {
+        "observation_level": {
+          "tp": 455,
+          "fp": 1,
+          "tn": 625,
+          "fn": 89,
+          "total": 1170,
+          "detection_rate": 0.8364,
+          "false_positive_rate": 0.0016,
+          "accuracy": 0.9231,
+          "precision": 0.9978,
+          "recall": 0.8364,
+          "f1": 0.91
+        },
+        "cell_level": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 12,
+          "fn": 0,
+          "total": 17,
+          "detection_rate": 1.0,
+          "false_positive_rate": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "timing": {
+          "total_ms": 11.892,
+          "mean_us_per_observation": 9.53,
+          "max_us_per_observation": 161.7,
+          "observations_per_second": 98383.8
+        },
+        "positive_class": "suspicious",
+        "data_source": "SIMULATED",
+        "cells": [
+          {
+            "fingerprint": "001-01|4289724417|752|257|627264",
+            "plmn": "001-01",
+            "nci": 4289724417,
+            "pci": 752,
+            "score": 100.0,
+            "classification": "High Risk",
+            "ue_count": 20,
+            "obs_count": 197,
+            "categories": [
+              "authentication",
+              "broadcast_config",
+              "cell_identity",
+              "identity_privacy"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756135425|25|259|627264",
+            "plmn": "001-01",
+            "nci": 1756135425,
+            "pci": 25,
+            "score": 75.0,
+            "classification": "High Risk",
+            "ue_count": 28,
+            "obs_count": 215,
+            "categories": [
+              "authentication",
+              "broadcast_config",
+              "location",
+              "radio"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|4278468609|256|257|630000",
+            "plmn": "001-01",
+            "nci": 4278468609,
+            "pci": 256,
+            "score": 70.0,
+            "classification": "High Risk",
+            "ue_count": 5,
+            "obs_count": 34,
+            "categories": [
+              "broadcast_config",
+              "cell_identity",
+              "downgrade",
+              "reject"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|4289953794|865|258|630000",
+            "plmn": "001-01",
+            "nci": 4289953794,
+            "pci": 865,
+            "score": 55.0,
+            "classification": "Suspicious",
+            "ue_count": 9,
+            "obs_count": 55,
+            "categories": [
+              "cell_identity",
+              "reject"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756250113|104|258|630000",
+            "plmn": "001-01",
+            "nci": 1756250113,
+            "pci": 104,
+            "score": 35.0,
+            "classification": "Suspicious",
+            "ue_count": 12,
+            "obs_count": 132,
+            "categories": [
+              "authentication"
+            ],
+            "label": 1
+          },
+          {
+            "fingerprint": "001-01|1756119041|114|258|630000",
+            "plmn": "001-01",
+            "nci": 1756119041,
+            "pci": 114,
+            "score": 8.0,
+            "classification": "Normal",
+            "ue_count": 8,
+            "obs_count": 74,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756282881|758|260|630000",
+            "plmn": "001-01",
+            "nci": 1756282881,
+            "pci": 758,
+            "score": 5.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 57,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756184577|250|258|627264",
+            "plmn": "001-01",
+            "nci": 1756184577,
+            "pci": 250,
+            "score": 5.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 33,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756151809|759|260|630000",
+            "plmn": "001-01",
+            "nci": 1756151809,
+            "pci": 759,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 97,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756168193|281|257|630000",
+            "plmn": "001-01",
+            "nci": 1756168193,
+            "pci": 281,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 52,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756102657|654|257|627264",
+            "plmn": "001-01",
+            "nci": 1756102657,
+            "pci": 654,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 26,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952790017|913|513|643334",
+            "plmn": "001-02",
+            "nci": 2952790017,
+            "pci": 913,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 6,
+            "obs_count": 45,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-02|2952806401|558|513|643334",
+            "plmn": "001-02",
+            "nci": 2952806401,
+            "pci": 558,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 2,
+            "obs_count": 19,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756266497|692|259|627264",
+            "plmn": "001-01",
+            "nci": 1756266497,
+            "pci": 692,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 7,
+            "obs_count": 64,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756233729|754|257|627264",
+            "plmn": "001-01",
+            "nci": 1756233729,
+            "pci": 754,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 3,
+            "obs_count": 16,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756217345|142|260|627264",
+            "plmn": "001-01",
+            "nci": 1756217345,
+            "pci": 142,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 5,
+            "obs_count": 27,
+            "categories": [],
+            "label": 0
+          },
+          {
+            "fingerprint": "001-01|1756200961|228|259|630000",
+            "plmn": "001-01",
+            "nci": 1756200961,
+            "pci": 228,
+            "score": 0.0,
+            "classification": "Normal",
+            "ue_count": 4,
+            "obs_count": 27,
+            "categories": [],
+            "label": 0
+          }
+        ]
+      },
+      "alerts": [
+        {
+          "severity": "High Risk",
+          "plmn": "001-01",
+          "nci": 4289724417,
+          "pci": 752,
+          "score": 100.0,
+          "ue_count": 20,
+          "label": 1
+        },
+        {
+          "severity": "High Risk",
+          "plmn": "001-01",
+          "nci": 1756135425,
+          "pci": 25,
+          "score": 75.0,
+          "ue_count": 28,
+          "label": 1
+        },
+        {
+          "severity": "High Risk",
+          "plmn": "001-01",
+          "nci": 4278468609,
+          "pci": 256,
+          "score": 70.0,
+          "ue_count": 5,
+          "label": 1
+        },
+        {
+          "severity": "Suspicious",
+          "plmn": "001-01",
+          "nci": 4289953794,
+          "pci": 865,
+          "score": 55.0,
+          "ue_count": 9,
+          "label": 1
+        },
+        {
+          "severity": "Suspicious",
+          "plmn": "001-01",
+          "nci": 1756250113,
+          "pci": 104,
+          "score": 35.0,
+          "ue_count": 12,
+          "label": 1
+        }
+      ]
+    }
+  },
+  "overall": {
+    "tp": 796,
+    "fp": 10,
+    "tn": 3659,
+    "fn": 154,
+    "total": 4619,
+    "detection_rate": 0.8379,
+    "false_positive_rate": 0.0027,
+    "accuracy": 0.9645,
+    "precision": 0.9876,
+    "recall": 0.8379,
+    "f1": 0.9066
+  },
+  "robustness": {
+    "normal_network": {
+      "detection_rate": null,
+      "false_positive_rate": [
+        0.00069,
+        0.00207
+      ],
+      "accuracy": [
+        0.99931,
+        0.002070000000000005
+      ],
+      "precision": null
+    },
+    "unknown_cell": {
+      "detection_rate": [
+        1.0,
+        0.0
+      ],
+      "false_positive_rate": [
+        0.00169,
+        0.004502099510228534
+      ],
+      "accuracy": [
+        0.99844,
+        0.0041444420613636354
+      ],
+      "precision": [
+        0.98328,
+        0.043411468530792634
+      ]
+    },
+    "unexpected_plmn": {
+      "detection_rate": [
+        1.0,
+        0.0
+      ],
+      "false_positive_rate": [
+        0.0013,
+        0.0033433516117812078
+      ],
+      "accuracy": [
+        0.99879,
+        0.0031049798711102685
+      ],
+      "precision": [
+        0.97953,
+        0.043216479495673865
+      ]
+    },
+    "auth_failure": {
+      "detection_rate": [
+        0.27293,
+        0.08831780171630178
+      ],
+      "false_positive_rate": [
+        0.0002,
+        0.0006000000000000001
+      ],
+      "accuracy": [
+        0.88888,
+        0.023376560910450463
+      ],
+      "precision": [
+        0.996,
+        0.01200000000000001
+      ]
+    },
+    "multiple_anomalies": {
+      "detection_rate": [
+        1.0,
+        0.0
+      ],
+      "false_positive_rate": [
+        0.00254,
+        0.004786898787315228
+      ],
+      "accuracy": [
+        0.99826,
+        0.0032888295790447896
+      ],
+      "precision": [
+        0.99466,
+        0.010188935174982722
+      ]
+    },
+    "false_positive_test": {
+      "detection_rate": null,
+      "false_positive_rate": [
+        0.00488,
+        0.00546292961697293
+      ],
+      "accuracy": [
+        0.99512,
+        0.005462929616972939
+      ],
+      "precision": null
+    },
+    "mixed_evaluation": {
+      "detection_rate": [
+        0.88001,
+        0.028537149472223047
+      ],
+      "false_positive_rate": [
+        0.00139,
+        0.0015168717810019408
+      ],
+      "accuracy": [
+        0.9389000000000001,
+        0.013597941020610434
+      ],
+      "precision": [
+        0.99811,
+        0.0023868179654091683
+      ]
+    }
+  }
+}
