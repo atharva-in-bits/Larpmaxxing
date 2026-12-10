@@ -40,6 +40,12 @@ def test_live_analyze(client):
     assert client.post("/api/live/analyze", json={"observations": [{"ue_id": "P1"}]}).status_code == 400
 
 
+def test_live_analyze_rejects_non_numeric_values(client):
+    for field, bad in (("rsrp_dbm", "strong"), ("nci", "abc"), ("ue_x_km", [1])):
+        r = client.post("/api/live/analyze", json={"observations": [_live_report(client, "P1", **{field: bad})]})
+        assert r.status_code == 400 and "non-numeric" in r.json["error"]
+
+
 def test_scenarios_and_registry(client):
     sc = client.get("/api/scenarios").json
     assert len(sc) == 7

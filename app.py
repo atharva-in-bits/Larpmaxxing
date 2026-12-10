@@ -86,7 +86,13 @@ def create_app(db_path=None):
             if not isinstance(o, dict) or any(o.get(k) is None for k in LIVE_REQUIRED):
                 return jsonify({"error": f"report {i} is missing one of {', '.join(LIVE_REQUIRED)}"}), 400
             rec = {k: o.get(k, d) for k, d in LIVE_FIELDS.items()}
-            rec["nci"], rec["pci"], rec["tac"], rec["arfcn"] = (int(rec[k]) for k in ("nci", "pci", "tac", "arfcn"))
+            try:
+                for k in ("step", "nci", "pci", "tac", "arfcn", "reselection_priority"):
+                    rec[k] = int(rec[k])
+                for k in ("ue_x_km", "ue_y_km", "rsrp_dbm"):
+                    rec[k] = float(rec[k])
+            except (TypeError, ValueError):
+                return jsonify({"error": f"report {i} has a non-numeric value"}), 400
             obs.append(rec)
         with conn_ctx() as conn:
             engine = DetectionEngine(db.load_registry(conn), db.get_detection_config(conn))
