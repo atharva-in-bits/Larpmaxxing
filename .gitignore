@@ -3,6 +3,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 database/*.db
-.idea/workspace.xml
+.idea/
 _site/
 _preview/
