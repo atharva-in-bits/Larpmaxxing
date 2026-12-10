@@ -63,8 +63,6 @@ python scripts/build_static.py --out _preview/Larpmaxxing
 python -m http.server 8077 --directory _preview   # http://127.0.0.1:8077/Larpmaxxing/
 ```
 
-`render.yaml`, `Procfile` and `wsgi.py` are there if you'd rather run the real Flask server on Render.
-
 ## The live simulation
 
 The attack follows the five steps of the rogue base station walkthrough on the [CafeTele 5G threat model](https://www.cafetele.com/labs/5g-security/threat-model/#rogue):
