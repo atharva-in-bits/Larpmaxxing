@@ -92,23 +92,6 @@ The three defences come from the same page:
 - **Block 2G/3G fallback**: phones refuse to be pushed down to GSM.
 - **Fake cell detection**: every phone report (registrations, plus measurement reports about neighbouring cells) goes to the detector. When a cell comes out Suspicious or High Risk, the network tells phones to avoid it. Phones also leave a cell by themselves when its authentication check fails, as real phones do.
 
-### Making sense of what you see
-
-The page is meant to be understood without knowing anything about 5G:
-
-- A **welcome screen** on the first visit explains fake base stations in three steps. Reopen it with "How it works".
-- A **narrator line** above the map says in one sentence what is happening right now, and suggests what to try next.
-- **Speech bubbles** pop up above phones when something happens to them ("My ID was stolen!", "That tower is fake!", "No 2G for me").
-- **Hovering** over a phone, tower, the fake tower or the 5G core explains what it is and what it's doing.
-- **Clicking a phone** shows its conversation with the tower in plain words, with the real 3GPP message name underneath (for example "Prove you're a real SIM card..." / `Authentication Request (RAND, AUTN)`).
-- Each **attack step** can be clicked to see how it works and what stops it.
-- Jargon (SUCI, IMSI, 2G, man-in-the-middle...) is underlined: click it for a short definition.
-- The **attack report** counts phones fooled, IDs stolen or kept secret, and how long the detector took to catch the fake.
-- **Things to try** sets up an experiment with one click: switch off SUCI, allow 2G, switch off detection, or use a fake tower with a made-up ID.
-- The detector shows where the fake cell sits on a **Normal / Suspicious / High risk** scale.
-
-### How it connects to the detector
-
 The page runs the phones in JavaScript, using the same radio model as the Python simulator. Every 1.2 seconds it sends the last 40 seconds of phone reports to `POST /api/live/analyze`, which runs the Python detection engine and returns the per-cell verdicts. The panel on the right explains each verdict in plain words.
 
 ## Threat model
@@ -265,7 +248,7 @@ Each scenario has a fixed default seed, so results are reproducible. You can ent
 ### Tests
 
 - `pytest`: 35 passed. These cover every rule, the metric formulas, each scenario's expected outcome, every API endpoint and the live detection endpoint.
-- Browser test (`scripts/e2e_browser_test.mjs`): 22/22 passed on both the local server and the static GitHub Pages build. On the live page it checks the welcome screen, the narrator, map tooltips, the glossary and step explanations; launches a fake cell and waits for the detector to flag it and the attack report to fill in; checks the SUCI defence, toggles detection, removes the fake, and runs the "What does SUCI protect?" experiment until IDs get stolen. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
+- Browser test (`scripts/e2e_browser_test.mjs`): 17/17 passed on both the local server and the static GitHub Pages build. On the live page it launches a fake cell and waits for the detector to flag it, checks the SUCI defence, toggles detection and removes the fake. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
 - We also ran every attack type with defences on and off: in all 12 runs the detector flagged the fake cell and the phones ended up back on real cells.
 
 ### Detection (simulated data, default seeds)
@@ -294,8 +277,7 @@ What we take from this:
 
 | | |
 |---|---|
-| Live simulation ![](docs/screenshots/00_live_simulation.png) | Welcome screen ![](docs/screenshots/00c_welcome.png) |
-| Live simulation, phone width ![](docs/screenshots/00b_live_mobile.png) | |
+| Live simulation ![](docs/screenshots/00_live_simulation.png) | Live simulation, phone width ![](docs/screenshots/00b_live_mobile.png) |
 | Overview (light) ![](docs/screenshots/01_overview_mixed.png) | Overview, multiple anomalies (dark) ![](docs/screenshots/02_overview_multi_dark.png) |
 | Alerts ![](docs/screenshots/03_alerts.png) | Base stations ![](docs/screenshots/04_stations.png) |
 | UE observations ![](docs/screenshots/05_observations.png) | Evaluation ![](docs/screenshots/06_evaluation.png) |
