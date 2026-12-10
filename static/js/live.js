@@ -222,9 +222,8 @@
     });
   }
 
-  // a message in the selected phone's conversation: plain words plus the real 3GPP message name
-  function flow(ph, kind, dir, text, tech = "") {
-    ph.flow.push({ t: S.t, kind, dir, text, tech });
+  function flow(ph, kind, dir, text) {
+    ph.flow.push({ t: S.t, kind, dir, text });
     if (ph.flow.length > 30) ph.flow.shift();
     if (ph.serving) pulse(ph, ph.serving, kind);
   }
@@ -250,12 +249,12 @@
     ph.serving = m.st; ph.state = "normal"; ph.session++; ph.busy = false;
     const c = m.st.short;
     if (prev && prev.fake) log("defense", `Phone ${ph.n} is back on ${c} (real cell).`);
-    flow(ph, "legit", `Phone → ${c}`, "Hi, I'd like to join. Here's my ID, scrambled so only my operator can read it.", "Registration Request (SUCI)");
+    flow(ph, "legit", `Phone → ${c}`, "Registration request, identity encrypted as SUCI");
     script(ph, [
-      () => flow(ph, "legit", `${c} → Phone`, "Prove you're a real SIM card. Here's a puzzle, plus proof that I'm the real network.", "Authentication Request (RAND, AUTN)"),
-      () => flow(ph, "legit", `Phone`, "Checks the proof: only the real operator knows my SIM's secret key. It's genuine!", "AUTN verified"),
-      () => flow(ph, "legit", `${c} → Phone`, "Let's switch on encryption, so nobody can read or change our messages.", "Security Mode Command (NEA2/NIA2)"),
-      () => { flow(ph, "legit", `${c} → Phone`, "Welcome, you're connected.", "Registration Accept"); report(ph, m, "attach", { auth_result: "success", cipher_alg: "NEA2", integrity_alg: "NIA2" }); },
+      () => flow(ph, "legit", `${c} → Phone`, "Authentication request"),
+      () => flow(ph, "legit", `Phone`, "Check passed: the network proved it knows the SIM key"),
+      () => flow(ph, "legit", `${c} → Phone`, "Security mode: encryption and integrity on (NEA2/NIA2)"),
+      () => { flow(ph, "legit", `${c} → Phone`, "Registration accepted"); report(ph, m, "attach", { auth_result: "success", cipher_alg: "NEA2", integrity_alg: "NIA2" }); },
     ], 0.35);
   }
 
@@ -268,19 +267,19 @@
     log("attack", f.clone
       ? `Phone ${ph.n} switched to the fake cell. It looks like ${f.clone.short} but is much stronger.`
       : `Phone ${ph.n} switched to the fake cell because it had the strongest signal.`);
-    flow(ph, "attack", "Phone → Fake cell", "Hi, I'd like to join. (It doesn't know this tower is fake.)", "Registration Request");
+    flow(ph, "attack", "Phone → Fake cell", "Connects and sends a registration request");
 
     const askIdentity = () => {
-      flow(ph, "attack", "Fake cell → Phone", "Tell me your permanent ID, without scrambling it.", "Identity Request (null scheme)");
+      flow(ph, "attack", "Fake cell → Phone", "Identity request: send your permanent ID unencrypted");
     };
     const answerIdentity = () => {
       if (d.suci) {
-        flow(ph, "defense", "Phone → Fake cell", "Sends its ID scrambled anyway. The fake can't read it.", "Identity Response (SUCI)");
+        flow(ph, "defense", "Phone → Fake cell", "Sends only the encrypted SUCI, so the fake learns nothing useful");
         S.stats.protectedId.add(ph.id);
         say(ph, "My ID stays secret", "defense");
         log("defense", `SUCI concealment kept Phone ${ph.n}'s identity hidden from the fake cell.`);
       } else {
-        flow(ph, "attack", "Phone → Fake cell", "Sends its real ID in plain text. The attacker now knows who this phone belongs to.", "Identity Response (SUPI/IMSI in clear)");
+        flow(ph, "attack", "Phone → Fake cell", "Sends its permanent ID (SUPI/IMSI) in clear. Captured!");
         S.stats.captured.add(ph.id);
         say(ph, "My ID was stolen!", "attack");
         log("attack", `The fake cell captured Phone ${ph.n}'s permanent identity (SUCI concealment is off).`);
@@ -292,9 +291,9 @@
       script(ph, [
         askIdentity,
         answerIdentity,
-        () => flow(ph, "attack", "Fake cell → Phone", "Prove you're a real SIM. (Its own proof is made up: it doesn't have the secret key.)", "Authentication Request (forged AUTN)"),
+        () => flow(ph, "attack", "Fake cell → Phone", "Authentication request (forged: the fake doesn't have the SIM key)"),
         () => {
-          flow(ph, "defense", "Phone", "The proof doesn't check out. This tower is fake, so I'm leaving.", "Authentication Failure (MAC failure)");
+          flow(ph, "defense", "Phone", "Authentication failed: the network couldn't prove it knows the SIM key. Leaving this cell.");
           report(ph, m, "attach", { identity_request: "supi_cleartext", auth_result: "mac_failure" });
           S.stats.authRejects.add(ph.id);
           say(ph, "That tower is fake!", "defense");
@@ -305,16 +304,16 @@
       script(ph, [
         askIdentity,
         answerIdentity,
-        () => flow(ph, "attack", "Fake cell → Phone", "Go away and use the old 2G network instead.", "RRC Release, redirect to GSM"),
+        () => flow(ph, "attack", "Fake cell → Phone", "Release: move to 2G (GSM) now"),
         () => {
           report(ph, m, "attach", { identity_request: "supi_cleartext", redirect_rat: "GSM" });
           if (d.block2g) {
-            flow(ph, "defense", "Phone", "No thanks. 2G is switched off on this phone because it's not safe.", "Legacy RAT disabled");
+            flow(ph, "defense", "Phone", "Refuses: 2G/3G fallback is turned off on this phone");
             S.stats.refused2g.add(ph.id);
             say(ph, "No 2G for me", "defense");
             leave(`Phone ${ph.n} refused to drop to 2G.`);
           } else {
-            flow(ph, "attack", "Phone", "Moves to 2G. Its calls and texts now use old encryption that attackers can break.", "Camped on GSM");
+            flow(ph, "attack", "Phone", "Moves to 2G. Calls and texts now use weak encryption the attacker can break.");
             ph.state = "down"; ph.until = S.t + 18; ph.busy = false; ph.session++;
             S.stats.downgraded.add(ph.id);
             say(ph, "Stuck on 2G", "attack");
@@ -324,12 +323,12 @@
       ]);
     } else if (f.attack === "mitm") {
       script(ph, [
-        () => { f.relay = true; flow(ph, "attack", "Fake cell → 5G core", "Passes the phone's request to the real network, pretending to be the phone.", "Relayed Registration Request"); },
-        () => flow(ph, "attack", "5G core → Fake → Phone", "Passes the real network's security puzzle back to the phone.", "Relayed Authentication Request"),
-        () => flow(ph, "attack", "Phone", "The proof checks out, because it really came from the real network.", "AUTN verified"),
-        () => flow(ph, "attack", "Fake cell → Phone", "Let's not bother with encryption.", "Security Mode Command (NEA0/NIA0)"),
+        () => { f.relay = true; flow(ph, "attack", "Fake cell → 5G core", "Forwards the registration to the real network, pretending to be the phone"); },
+        () => flow(ph, "attack", "5G core → Fake → Phone", "Real authentication request, relayed by the fake"),
+        () => flow(ph, "attack", "Phone", "Authentication passes, because the fake just relays it"),
+        () => flow(ph, "attack", "Fake cell → Phone", "Security mode: encryption OFF (NEA0/NIA0)"),
         () => {
-          flow(ph, "attack", "Phone", "Agrees. Everything it sends now passes through the attacker, unencrypted.", "Security Mode Complete");
+          flow(ph, "attack", "Phone", "Accepts. All its traffic now goes through the attacker.");
           report(ph, m, "attach", { auth_result: "success", cipher_alg: "NEA0", integrity_alg: "NIA0" });
           ph.state = "mitm"; S.stats.intercepted.add(ph.id);
           say(ph, "Someone is listening", "attack");
@@ -338,9 +337,9 @@
       ]);
     } else {
       script(ph, [
-        () => flow(ph, "attack", "Fake cell → Phone", "You're not allowed on 5G. Go away.", "Registration Reject, cause #7"),
+        () => flow(ph, "attack", "Fake cell → Phone", "Registration rejected: '5G services not allowed' (#7)"),
         () => {
-          flow(ph, "attack", "Phone", "Believes it and stops trying, so it has no service for a while.", "5GS services barred");
+          flow(ph, "attack", "Phone", "Believes it is banned and stops using 5G");
           report(ph, m, "attach", { reject_cause: 7 });
           ph.state = "off"; ph.until = S.t + 15; ph.serving = null; ph.busy = false; ph.session++;
           S.stats.dos.add(ph.id);
@@ -604,7 +603,7 @@
     if (list.dataset.key === `${ph.id}:${key}`) return;
     list.dataset.key = `${ph.id}:${key}`;
     list.innerHTML = items.length
-      ? items.map((m) => `<li><i class="k-${m.kind}"></i><span><span class="dir">${clock(m.t)} · ${esc(m.dir)}</span>${esc(m.text)}${m.tech ? `<code class="tech">${esc(m.tech)}</code>` : ""}</span></li>`).join("")
+      ? items.map((m) => `<li><i class="k-${m.kind}"></i><span><span class="dir">${clock(m.t)} · ${esc(m.dir)}</span>${esc(m.text)}</span></li>`).join("")
       : `<li class="empty">No messages yet.</li>`;
     list.scrollTop = list.scrollHeight;
   }
