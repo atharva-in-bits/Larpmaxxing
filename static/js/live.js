@@ -412,6 +412,21 @@
       const cls = ph.serving.fake ? "attack" : "legit";
       g += `<line class="link ${cls}" x1="${px(ph.x)}" y1="${px(ph.y)}" x2="${px(ph.serving.x)}" y2="${px(ph.serving.y) - 26}"/>`;
     }
+    // data traffic: dots travelling phone -> tower -> core. On a fake tower the data stops there,
+    // unless it is relaying (man-in-the-middle), in which case it goes fake -> core
+    const flowT = S.t * 0.6;
+    for (const ph of S.phones) {
+      const st = ph.serving;
+      if (!st || ph.busy) continue;
+      const k = (flowT + ph.n * 0.13) % 1;
+      const col = st.fake ? "var(--link-attack)" : "var(--link-legit)";
+      const tx = st.x, ty = st.y - 0.26;
+      g += `<circle cx="${px(ph.x + (tx - ph.x) * k)}" cy="${px(ph.y + (ty - ph.y) * k)}" r="4.5" fill="${col}" opacity=".8"/>`;
+      if (!st.fake || f.relay) {
+        const coreX = (CORE.x - 70) / KM, coreY = CORE.y / KM;
+        g += `<circle cx="${px(st.x + (coreX - st.x) * k)}" cy="${px(st.y + (coreY - st.y) * k)}" r="4" fill="${col}" opacity=".55"/>`;
+      }
+    }
     for (const p of S.particles) {
       const k = (S.t - p.t0) / p.dur;
       const x = p.ph.x + (p.st.x - p.ph.x) * k, y = p.ph.y + (p.st.y - 0.26 - p.ph.y) * k;
