@@ -84,6 +84,46 @@ async function main() {
   // ---------------------------------------------------------- live simulation page
   await send("Page.navigate", { url: BASE + "/?theme=light" });
 
+  await check("walkthrough: messages travel between phone, towers and core", async () => {
+    await waitFor("window.walkthrough && document.querySelector('#wtSvg .wt-node.core')", 120000);
+    await waitFor("document.querySelector('#wtSvg .wt-msg')", 10000);
+    await waitFor("document.querySelectorAll('#wtMsgs li:not(.empty)').length >= 2", 15000);
+    return await evaluate("[...document.querySelectorAll('#wtMsgs li')].map(l => l.textContent.trim()).slice(0, 2).join(' | ')");
+  });
+
+  await check("walkthrough: with defences on the fake tower is detected and blocked", async () => {
+    await click("#wtSpeed");
+    await click('#wtSteps [data-go="4"]');
+    await waitFor("document.querySelector('#wtTitle').textContent.includes('Detected') && window.walkthrough.state.flagged", 20000);
+    await sleep(1200);
+    await screenshot("00_walkthrough.png");
+    return await evaluate("window.walkthrough.state.core[0]");
+  });
+
+  await check("walkthrough: without defences the phone's ID is stolen", async () => {
+    await click("#wtDefences");
+    await click('#wtSteps [data-go="3"]');
+    await waitFor("window.walkthrough.state.phone[0].includes('stolen')", 20000);
+    const phone = await evaluate("window.walkthrough.state.phone[0]");
+    const last = await evaluate("window.walkthrough.steps[window.walkthrough.steps.length - 1].t");
+    await click("#wtDefences");
+    return `phone: ${phone}; last step: ${last}`;
+  });
+
+  await check("walkthrough: every attack plays to the end without errors", async () => {
+    const out = [];
+    for (const a of ["downgrade", "mitm", "dos"]) {
+      await click(`[data-wt-attack="${a}"]`);
+      await click('#wtSteps [data-go="3"]');
+      await waitFor("window.walkthrough.done || window.walkthrough.step === 4", 25000);
+      out.push(`${a}: ${await evaluate("window.walkthrough.steps[3].t")}`);
+    }
+    await click('[data-wt-attack="imsi"]');
+    return out.join("; ");
+  });
+
+  await click('.tab[data-view="city"]');
+
   await check("live simulation starts and phones connect to real cells", async () => {
     await waitFor("document.querySelectorAll('#map [data-phone]').length === 10", 120000);
     await waitFor("document.querySelectorAll('#map .link.legit').length >= 8", 20000);
