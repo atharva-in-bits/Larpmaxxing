@@ -211,3 +211,12 @@
 #map .bubble path { stroke-linejoin: round; }
 
 .flow .tech { display: block; margin-top: 2px; font-size: 11px; color: var(--text-secondary); background: none; font-family: ui-monospace, Consolas, monospace; }
+
+/* clickable attack steps */
+.chain li { display: block; padding: 0; }
+.chain .step { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.chain .step:hover { background: var(--surface-2); }
+.chain .step:focus-visible { outline: 2px solid var(--accent); }
+.chain li.open { background: var(--surface-2); border-radius: 8px; }
+.chain .more { padding: 0 10px 10px 44px; font-size: 12.5px; color: var(--text-primary); }
+.chain .more p { margin: 4px 0; }

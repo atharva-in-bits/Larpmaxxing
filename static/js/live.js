@@ -65,7 +65,7 @@
   const S = {
     cells: [], phones: [], fake: null, t: 0, speed: 1, playing: true,
     timers: [], obs: [], particles: [], bubbles: [], selected: null, userPicked: false,
-    verdict: null, analyzing: false, lastAnalyze: 0, detectorError: false,
+    verdict: null, analyzing: false, lastAnalyze: 0, detectorError: false, openStep: null,
     stats: null,
   };
   const defs = () => ({ suci: $("#defSuci").checked, block2g: $("#def2g").checked, detect: $("#defDetect").checked });
@@ -485,12 +485,24 @@
 
   // ----------------------------------------------------------------- panels
   const CHAIN = [
-    { t: "Camped on real cell", d: "Phones are attached to real cells and authenticate normally." },
-    { t: "Attacker raises power", d: "The fake cell broadcasts the same network ID, louder than the real cell." },
-    { t: "Phones switch to the fake", d: "Phones pick the strongest cell, so they move to the fake one." },
-    { t: "Capture & downgrade", d: "The fake asks for phone identities and pushes phones to 2G, or locks them out." },
-    { t: "Man-in-the-middle", d: "The fake relays traffic between phone and real network and can read it." },
-    { t: "Detected & blocked", d: "Phone reports reveal the fake; the network tells phones to avoid it." },
+    { t: "Camped on real cell", d: "Phones are attached to real cells and authenticate normally.",
+      why: "When a phone joins, the phone and the network both prove they are genuine using a secret key stored on the SIM card. Only the real operator knows that key.",
+      stop: "Nothing to stop yet: this is normal, safe operation." },
+    { t: "Attacker raises power", d: "The fake cell broadcasts the same network ID, louder than the real cell.",
+      why: "Anyone with a cheap software radio can broadcast a tower signal. Phones listen to every tower around them, real or not.",
+      stop: "Operators can spot cells that are far too strong, or heard in places where that cell shouldn't reach." },
+    { t: "Phones switch to the fake", d: "Phones pick the strongest cell, so they move to the fake one.",
+      why: "Phones choose the strongest tower without asking who owns it. The first few messages are sent before encryption starts.",
+      stop: "Fake cell detection: once the fake is flagged, the network tells phones to avoid it." },
+    { t: "Capture & downgrade", d: "The fake asks for phone identities and pushes phones to 2G, or locks them out.",
+      why: "The fake asks the phone for its permanent ID, or tells it to move to old 2G, where encryption is weak and can be broken.",
+      stop: "SUCI concealment keeps the ID scrambled. Blocking 2G/3G makes phones refuse the downgrade." },
+    { t: "Man-in-the-middle", d: "The fake relays traffic between phone and real network and can read it.",
+      why: "The fake passes the real network's security puzzle through to the phone, so the check passes. Then it asks the phone to turn encryption off.",
+      stop: "Phones and networks should refuse 'no encryption' outside emergency calls. Detection flags the cell." },
+    { t: "Detected & blocked", d: "Phone reports reveal the fake; the network tells phones to avoid it.",
+      why: "Phones report what they see. Failed checks, impossible signal strength and odd requests, from two or more phones, add up to an alert.",
+      stop: "This is the defence." },
   ];
 
   function chainStates() {
@@ -547,8 +559,10 @@
     $("#narNow").textContent = nar.now;
     $("#narNext").textContent = nar.next;
     const cs = chainStates();
-    setHTML($("#chain"), CHAIN.map((c, i) => `<li class="${cs[i].cls}"><span class="num">${cs[i].cls.includes("blocked") ? "✓" : i + 1}</span>
-      <span><b>${esc(c.t)}${cs[i].tag ? `<span class="tag">· ${esc(cs[i].tag)}</span>` : ""}</b><small>${esc(c.d)}</small></span></li>`).join(""));
+    setHTML($("#chain"), CHAIN.map((c, i) => `<li class="${cs[i].cls}${S.openStep === i ? " open" : ""}">
+      <button class="step" data-step="${i}" aria-expanded="${S.openStep === i}"><span class="num">${cs[i].cls.includes("blocked") ? "✓" : i + 1}</span>
+      <span><b>${esc(c.t)}${cs[i].tag ? `<span class="tag">· ${esc(cs[i].tag)}</span>` : ""}</b><small>${esc(c.d)}</small></span></button>
+      ${S.openStep === i ? `<div class="more"><p><b>How it works:</b> ${esc(c.why)}</p><p><b>What stops it:</b> ${esc(c.stop)}</p></div>` : ""}</li>`).join(""));
     renderDetector();
     renderPhones();
   }
@@ -683,6 +697,13 @@
     }));
     $("#resetBtn").addEventListener("click", restart);
     $("#introBtn").addEventListener("click", openIntro);
+    $("#chain").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-step]");
+      if (!b) return;
+      const i = Number(b.dataset.step);
+      S.openStep = S.openStep === i ? null : i;
+      renderPanels();
+    });
     $("#intro").addEventListener("close", () => { try { localStorage.setItem("rbs-intro-seen", "1"); } catch (_) { /* ignore */ } });
     $("#launchBtn").addEventListener("click", () => (S.fake ? removeFake() : launchFake()));
     $("#powerRange").addEventListener("input", () => {
