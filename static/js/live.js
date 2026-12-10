@@ -567,9 +567,9 @@
       $("#playBtn").textContent = S.playing ? "Pause" : "Play";
       $("#playBtn").setAttribute("aria-pressed", String(S.playing));
     });
-    document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".seg [data-speed]").forEach((b) => b.addEventListener("click", () => {
       S.speed = Number(b.dataset.speed);
-      document.querySelectorAll(".seg button").forEach((x) => {
+      document.querySelectorAll(".seg [data-speed]").forEach((x) => {
         x.classList.toggle("active", x === b);
         x.setAttribute("aria-pressed", String(x === b));
       });
