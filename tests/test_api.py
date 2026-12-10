@@ -102,3 +102,12 @@ def test_config_update_validation_and_reevaluation(client):
     client.put("/api/config", json={"reset": True})
     assert client.get("/api/config").json["thresholds"]["suspicious"] == 25
     assert client.get("/api/summary").json["suspicious_cells"] == 1
+
+
+def test_live_analyze_flags_a_made_up_cell_id(client):
+    # a fake cell that does not copy a real one: unknown NCI, seen by two phones
+    fake = [_live_report(client, f"P{i}", nci=0x3ABCD * 16384 + 9, identity_request="supi_cleartext",
+                         auth_result="mac_failure") for i in range(2)]
+    cell = client.post("/api/live/analyze", json={"observations": fake}).json["cells"][0]
+    assert cell["classification"] == "High Risk"
+    assert "cell_unknown" in {i["rule"] for i in cell["indicators"]}
