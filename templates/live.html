@@ -14,7 +14,7 @@
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 4 9v7c0 6.6 5.1 11.3 12 12 6.9-.7 12-5.4 12-12V9L16 4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5a5 5 0 0 1 10 0M8.5 14a8.6 8.6 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>
     <div>
       <h1>Fake Base Station Lab</h1>
-      <p class="sub">Watch phones connect to a 5G network, launch a fake cell, and see how it gets caught</p>
+      <p class="sub">See how a phone's messages travel to a real tower, how a fake tower hijacks them, and how it gets caught</p>
     </div>
   </div>
   <div class="top-actions">
@@ -24,6 +24,45 @@
   </div>
 </header>
 
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-view="walk" role="tab" aria-selected="true">Step-by-step attack</button>
+  <button class="tab" data-view="city" role="tab" aria-selected="false">City simulation</button>
+</nav>
+
+<section id="view-walk">
+  <div class="card wt-controls">
+    <div class="seg" role="group" aria-label="Attack">
+      <button data-wt-attack="imsi" aria-pressed="true">Steal phone ID</button><button data-wt-attack="downgrade" aria-pressed="false">Downgrade to 2G</button><button data-wt-attack="mitm" aria-pressed="false">Man-in-the-middle</button><button data-wt-attack="dos" aria-pressed="false">Knock offline</button>
+    </div>
+    <label class="toggle wt-def"><input type="checkbox" id="wtDefences" checked><span class="sw"></span><span><b>Defences</b><small>SUCI, no 2G, fake cell detection</small></span></label>
+    <span class="spacer"></span>
+    <button id="wtPrev" class="btn">◀ Back</button>
+    <button id="wtPlay" class="btn primary">Pause</button>
+    <button id="wtNext" class="btn">Next ▶</button>
+    <button id="wtRestart" class="btn">Restart</button>
+    <button id="wtSpeed" class="btn ghost">Speed 1×</button>
+  </div>
+  <div class="wt-grid">
+    <div class="card wt-stage">
+      <svg id="wtSvg" viewBox="0 0 1000 550" role="img" aria-label="Messages travelling between the phone, the real tower, the fake tower and the 5G core"></svg>
+      <div class="legend">
+        <span><i class="lg-line legit"></i>Legitimate flow</span>
+        <span><i class="lg-line attack"></i>Attack / malicious</span>
+        <span><i class="lg-line defense"></i>Defence</span>
+      </div>
+    </div>
+    <aside class="card wt-side">
+      <h2 id="wtTitle"></h2>
+      <p class="wt-cap" id="wtCap"></p>
+      <p class="wt-note" id="wtNote"></p>
+      <ol class="wt-steps" id="wtSteps"></ol>
+      <h3>Messages in this step</h3>
+      <ul class="wt-msgs" id="wtMsgs"></ul>
+    </aside>
+  </div>
+</section>
+
+<section id="view-city" hidden>
 <section class="card toolbar">
   <div class="tb-group">
     <button id="playBtn" class="btn primary" aria-pressed="true">Pause</button>
@@ -108,8 +147,11 @@
   </aside>
 </div>
 
+</section>
+
 <footer>Student project. Nothing here transmits radio signals or connects to a real network. Attack steps follow the CafeTele 5G threat model (rogue base station) and 3GPP TS 33.501 / TR 33.809.</footer>
 
 <script src="{{ url_for('static', filename='js/live.js') }}"></script>
+<script src="{{ url_for('static', filename='js/walkthrough.js') }}"></script>
 </body>
 </html>
