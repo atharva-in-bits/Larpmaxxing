@@ -44,13 +44,13 @@
   <fieldset class="attack-pick" id="attackPick">
     <legend>What should the fake tower do?</legend>
     <label><input type="radio" name="attack" value="imsi" checked>
-      <span><b>Steal phone IDs</b><small><button type="button" class="term" data-term="imsi">IMSI catcher</button>: asks each phone who it is</small></span></label>
+      <span><b>Steal phone IDs</b><small>IMSI catcher: asks each phone who it is</small></span></label>
     <label><input type="radio" name="attack" value="downgrade">
-      <span><b>Push phones to 2G</b><small>Moves phones to an old <button type="button" class="term" data-term="2g">2G</button> network with weak encryption</small></span></label>
+      <span><b>Push phones to 2G</b><small>Moves phones to an old network with weak encryption</small></span></label>
     <label><input type="radio" name="attack" value="mitm">
-      <span><b>Listen in</b><small><button type="button" class="term" data-term="mitm">Man-in-the-middle</button>: sits between phone and network</small></span></label>
+      <span><b>Listen in</b><small>Man-in-the-middle: sits between phone and network</small></span></label>
     <label><input type="radio" name="attack" value="dos">
-      <span><b>Knock phones offline</b><small><button type="button" class="term" data-term="dos">Denial of service</button>: tells phones they're banned</small></span></label>
+      <span><b>Knock phones offline</b><small>Denial of service: tells phones they're banned</small></span></label>
   </fieldset>
 </section>
 
@@ -91,7 +91,7 @@
     </section>
 
     <section class="card detector" id="detector">
-      <div class="card-h"><h2>Fake base station detector <button type="button" class="term q" data-term="risk" aria-label="How the detector decides">?</button></h2><span class="hint" id="detHint"></span></div>
+      <div class="card-h"><h2>Fake base station detector</h2><span class="hint" id="detHint"></span></div>
       <div class="verdict" id="verdict"></div>
       <div class="meter" id="meter" aria-hidden="true"><div class="fill"></div><i class="t1"></i><i class="t2"></i></div>
       <ul class="evidence" id="evidence"></ul>
@@ -101,11 +101,11 @@
       <div class="card-h"><h2>Defences</h2></div>
       <div class="defs-list">
         <label class="toggle"><input type="checkbox" id="defSuci" checked><span class="sw"></span>
-          <span><b><button type="button" class="term" data-term="suci">SUCI</button> concealment</b><small>Phones encrypt their permanent ID, so a fake cell can't read it.</small></span></label>
+          <span><b>SUCI concealment</b><small>Phones encrypt their permanent ID, so a fake cell can't read it.</small></span></label>
         <label class="toggle"><input type="checkbox" id="def2g" checked><span class="sw"></span>
-          <span><b>Block <button type="button" class="term" data-term="2g">2G/3G</button> fallback</b><small>Phones refuse to drop to old networks with weak encryption.</small></span></label>
+          <span><b>Block 2G/3G fallback</b><small>Phones refuse to drop to old networks with weak encryption.</small></span></label>
         <label class="toggle"><input type="checkbox" id="defDetect" checked><span class="sw"></span>
-          <span><b>Fake <button type="button" class="term" data-term="cell">cell</button> detection</b><small>The network checks phone reports and tells phones to avoid flagged cells.</small></span></label>
+          <span><b>Fake cell detection</b><small>The network checks phone reports and tells phones to avoid flagged cells.</small></span></label>
       </div>
     </section>
 
@@ -118,8 +118,6 @@
 </div>
 
 <footer>Student project. Nothing here transmits radio signals or connects to a real network. Attack steps follow the CafeTele 5G threat model (rogue base station) and 3GPP TS 33.501 / TR 33.809.</footer>
-
-<div class="term-pop" id="termPop" role="dialog" hidden></div>
 
 <dialog id="intro" class="intro" aria-labelledby="introTitle">
   <h2 id="introTitle">What is a fake base station?</h2>
