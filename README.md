@@ -2,7 +2,8 @@
 
 A fake (rogue) base station pretends to be a real mobile tower so that phones connect to it. This project simulates a small 5G network, lets you switch on a fake base station, and shows how it gets detected from what the phones report.
 
-- **Live simulation** (home page): watch phones connect to towers, launch a fake one, and see the detector catch it.
+- **Step-by-step attack** (home page): an animated walkthrough of how messages travel from a phone to the real tower and the 5G core, how a fake tower hijacks them, and how it gets caught.
+- **City simulation** (second tab): ten phones moving around a city map. Launch a fake tower and watch the detector catch it in real time.
 - **Analysis dashboard**: runs 7 test scenarios in bulk and measures how accurate the detector is.
 
 Built with Python (Flask, SQLite) and plain HTML/CSS/JavaScript. Both pages use the same rule-based detector.
@@ -11,7 +12,7 @@ Live demo: **https://atharva-in-bits.github.io/Larpmaxxing/** (analysis dashboar
 
 Everything is simulated. Nothing transmits radio signals or connects to a real network: the rogue stations are just database records that describe what a phone would see. All results below come from this simulation, so they are not real-world numbers.
 
-![Live simulation](docs/screenshots/00_live_simulation.png)
+![Step-by-step attack](docs/screenshots/00_walkthrough.png)
 
 ## Running it
 
@@ -56,7 +57,21 @@ python scripts/build_static.py --out _preview/Larpmaxxing
 python -m http.server 8077 --directory _preview   # http://127.0.0.1:8077/Larpmaxxing/
 ```
 
-## The live simulation
+## The step-by-step attack
+
+The home page follows the rogue base station walkthrough of the [CafeTele 5G threat model](https://www.cafetele.com/labs/5g-security/threat-model/#rogue). It shows four things: your phone, the real tower, a fake tower and the operator's 5G core. Each message travels along the links as a labelled packet, and small dots show the ongoing data traffic. Colours follow the same legend as the reference: blue for legitimate flow, red for the attack, green for the defence.
+
+| Step | What travels where |
+|---|---|
+| 1. Camped on the real tower | Phone → tower → core: registration, then authentication both ways, then encryption on |
+| 2. Attacker raises power | Both towers broadcast "I'm Cell 06"; the fake one is much louder |
+| 3. Phone switches to the fake | Phone → fake tower: registration, before any encryption |
+| 4. The attack | Steal ID: the fake asks for the phone's ID in clear. Downgrade: also pushes it to 2G. Man-in-the-middle: fake ↔ core relay with encryption switched off. Knock offline: a fake "banned from 5G" reject |
+| 5. Detected & blocked | Phone → core: report of the problems; core → phone: "ignore the fake Cell 06" |
+
+Pick one of the four attacks, and switch **Defences** off to see the same attack succeed (ID stolen, phone stuck on 2G, nobody notices). Use Back / Next or click a step to jump around.
+
+## The city simulation
 
 ### Quick tour
 
@@ -248,7 +263,7 @@ Each scenario has a fixed default seed, so results are reproducible. You can ent
 ### Tests
 
 - `pytest`: 38 passed. These cover every rule, the metric formulas, each scenario's expected outcome, every API endpoint, and the live detection endpoint (including bad input). GitHub Actions runs them on every push and pull request.
-- Browser test (`scripts/e2e_browser_test.mjs`): 18/18 passed on the local server, the static build and the live GitHub Pages site. On the live page it launches a fake cell and waits for the detector to flag it, checks the SUCI defence, toggles detection, removes the fake, and checks the dark theme. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
+- Browser test (`scripts/e2e_browser_test.mjs`): 22/22 passed on the local server, the static build and the live GitHub Pages site. On the walkthrough it checks that messages travel, that the fake tower gets detected with defences on and steals the ID with them off, and plays all four attacks to the end. On the city simulation it launches a fake cell and waits for the detector to flag it, checks the SUCI defence, toggles detection, removes the fake, and checks the dark theme. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
 - We also ran every attack type with defences on and off: in all 12 runs the detector flagged the fake cell and the phones ended up back on real cells.
 
 ### Detection (simulated data, default seeds)
@@ -277,7 +292,8 @@ What we take from this:
 
 | | |
 |---|---|
-| Live simulation ![](docs/screenshots/00_live_simulation.png) | Live simulation, phone width ![](docs/screenshots/00b_live_mobile.png) |
+| Step-by-step attack ![](docs/screenshots/00_walkthrough.png) | City simulation ![](docs/screenshots/00_live_simulation.png) |
+| City simulation, phone width ![](docs/screenshots/00b_live_mobile.png) | |
 | Overview (light) ![](docs/screenshots/01_overview_mixed.png) | Overview, multiple anomalies (dark) ![](docs/screenshots/02_overview_multi_dark.png) |
 | Alerts ![](docs/screenshots/03_alerts.png) | Base stations ![](docs/screenshots/04_stations.png) |
 | UE observations ![](docs/screenshots/05_observations.png) | Evaluation ![](docs/screenshots/06_evaluation.png) |
