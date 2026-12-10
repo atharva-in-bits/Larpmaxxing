@@ -230,15 +230,3 @@
   border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); font-size: 13px; }
 .term-pop b { font-size: 13.5px; }
 .term-pop p { margin: 4px 0 0; color: var(--text-secondary); }
-
-/* attack report tiles */
-.report { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
-.report .empty { grid-column: 1 / -1; margin: 0; padding: 0; text-align: left; color: var(--text-secondary); font-size: 13px; }
-.report .tile { background: var(--surface-2); border-radius: 9px; padding: 10px 12px; border-top: 3px solid var(--border); }
-.report .tile b { display: block; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.report .tile span { display: block; font-size: 12px; color: var(--text-secondary); }
-.report .tile.bad { border-top-color: var(--critical); }
-.report .tile.bad b { color: var(--critical-ink); }
-.report .tile.good { border-top-color: var(--link-defense); }
-.report .tile.good b { color: var(--good-ink); }
-.report .tile.zero b { color: var(--text-secondary); }

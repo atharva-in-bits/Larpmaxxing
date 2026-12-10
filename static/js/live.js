@@ -65,7 +65,7 @@
   const S = {
     cells: [], phones: [], fake: null, t: 0, speed: 1, playing: true,
     timers: [], obs: [], particles: [], bubbles: [], selected: null, userPicked: false,
-    verdict: null, analyzing: false, lastAnalyze: 0, detectorError: false, openStep: null, report: null,
+    verdict: null, analyzing: false, lastAnalyze: 0, detectorError: false, openStep: null,
     stats: null,
   };
   const defs = () => ({ suci: $("#defSuci").checked, block2g: $("#def2g").checked, detect: $("#defDetect").checked });
@@ -107,7 +107,7 @@
 
   function restart() {
     S.t = 0; S.timers = []; S.obs = []; S.particles = []; S.bubbles = []; S.fake = null; S.verdict = null;
-    S.stats = newStats(); S.selected = null; S.userPicked = false; S.report = null;
+    S.stats = newStats(); S.selected = null; S.userPicked = false;
     $("#log").innerHTML = "";
     S.phones = Array.from({ length: N_PHONES }, (_, i) => {
       const ph = { id: `P${i + 1}`, n: i + 1, x: rand(0.6, AREA.w - 0.6), y: rand(0.6, AREA.h - 0.6),
@@ -145,7 +145,6 @@
     S.fake.short = "Fake cell";
     for (const ph of S.phones) ph.shadow.FAKE = gauss() * 3;
     S.stats = newStats();
-    S.report = { attack, since: S.t, caughtAt: null };
     updateLaunchButton();
     log("attack", clone
       ? `A fake base station switched on next to ${copied.short}, copying its ID and transmitting at ${powerWord(S.fake.boost).toLowerCase()} power. Goal: ${ATTACKS[attack].lure}.`
@@ -368,7 +367,6 @@
       const wasFlagged = S.verdict && S.verdict.fakeFlagged;
       S.verdict = { reports: recent.length, flagged, fakeCell, fakeFlagged: !!(fakeCell && fakeCell.is_alert) };
       S.detectorError = false;
-      if (S.verdict.fakeFlagged && S.report && S.report.caughtAt === null) S.report.caughtAt = S.t;
       if (S.verdict.fakeFlagged && !wasFlagged) {
         log("defense", `Detector: the fake cell is ${fakeCell.classification.toLowerCase()}. The network is warning phones to avoid it.`);
         for (const ph of S.phones) if (ph.serving && ph.serving.fake) ph.busy = false;
@@ -566,7 +564,6 @@
       <span><b>${esc(c.t)}${cs[i].tag ? `<span class="tag">· ${esc(cs[i].tag)}</span>` : ""}</b><small>${esc(c.d)}</small></span></button>
       ${S.openStep === i ? `<div class="more"><p><b>How it works:</b> ${esc(c.why)}</p><p><b>What stops it:</b> ${esc(c.stop)}</p></div>` : ""}</li>`).join(""));
     renderDetector();
-    renderReport();
     renderPhones();
   }
 
@@ -604,26 +601,6 @@
     setHTML($("#evidence"), ev.length
       ? ev.slice(0, 6).map((i) => `<li>${esc(RULE_TEXT[i.rule] || i.detail)}<small>${i.count}×</small></li>`).join("")
       : `<li class="empty">${d.detect ? "No warning signs yet." : ""}</li>`);
-  }
-
-  // a scoreboard for the current (or last) attack
-  function renderReport() {
-    const r = S.report, st = S.stats;
-    if (!r) {
-      setHTML($("#report"), `<p class="empty">Launch a fake base station and its results will show up here.</p>`);
-      $("#reportHint").textContent = "";
-      return;
-    }
-    const n = (k) => st[k].size;
-    const tiles = [["bad", n("lured"), "phones fooled"]];
-    if (r.attack === "imsi" || r.attack === "downgrade") tiles.push(["bad", n("captured"), "IDs stolen"], ["good", n("protectedId"), "IDs kept secret"]);
-    if (r.attack === "downgrade") tiles.push(["bad", n("downgraded"), "pushed to 2G"], ["good", n("refused2g"), "refused 2G"]);
-    if (r.attack === "mitm") tiles.push(["bad", n("intercepted"), "spied on"]);
-    if (r.attack === "dos") tiles.push(["bad", n("dos"), "knocked offline"]);
-    const caught = r.caughtAt !== null ? `${Math.max(1, Math.round(r.caughtAt - r.since))} s` : "–";
-    tiles.push([r.caughtAt !== null ? "good" : "", caught, r.caughtAt !== null ? "until caught" : (defs().detect ? "not caught yet" : "detection off")]);
-    setHTML($("#report"), tiles.map(([tone, v, label]) => `<div class="tile ${tone}${v === 0 ? " zero" : ""}"><b>${v}</b><span>${esc(label)}</span></div>`).join(""));
-    $("#reportHint").textContent = S.fake ? ATTACKS[r.attack].name : `${ATTACKS[r.attack].name} (ended)`;
   }
 
   const stateWord = (ph) => ({ normal: ph.serving ? ph.serving.short : "searching", fake: "Fake cell", mitm: "Intercepted", down: "2G", off: "No service" }[ph.state]);
