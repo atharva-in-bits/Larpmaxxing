@@ -111,3 +111,11 @@ def test_live_analyze_flags_a_made_up_cell_id(client):
     cell = client.post("/api/live/analyze", json={"observations": fake}).json["cells"][0]
     assert cell["classification"] == "High Risk"
     assert "cell_unknown" in {i["rule"] for i in cell["indicators"]}
+
+
+def test_live_analyze_empty_and_oversized_requests(client):
+    r = client.post("/api/live/analyze", json={"observations": []})
+    assert r.status_code == 200 and r.json["cells"] == [] and r.json["results"] == []
+    too_many = [_live_report(client, "P1")] * 2001
+    assert client.post("/api/live/analyze", json={"observations": too_many}).status_code == 400
+    assert client.post("/api/live/analyze", data="not json", content_type="text/plain").status_code == 400
