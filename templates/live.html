@@ -35,20 +35,23 @@
     <span class="clock" id="clock">0:00</span>
   </div>
   <div class="tb-group attack-ctrls">
-    <label>Attack
-      <select id="attackSel">
-        <option value="imsi">IMSI catcher (steal phone identity)</option>
-        <option value="downgrade">Downgrade to 2G</option>
-        <option value="mitm">Man-in-the-middle</option>
-        <option value="dos">Denial of service</option>
-      </select>
-    </label>
     <label class="check"><input type="checkbox" id="cloneChk" checked> Copy a real cell's ID</label>
     <label class="power">Fake cell power <span id="powerLbl">Very strong</span>
       <input type="range" id="powerRange" min="0" max="35" step="5" value="25">
     </label>
     <button id="launchBtn" class="btn danger-solid">Launch fake base station</button>
   </div>
+  <fieldset class="attack-pick" id="attackPick">
+    <legend>What should the fake tower do?</legend>
+    <label><input type="radio" name="attack" value="imsi" checked>
+      <span><b>Steal phone IDs</b><small>IMSI catcher: asks each phone who it is</small></span></label>
+    <label><input type="radio" name="attack" value="downgrade">
+      <span><b>Push phones to 2G</b><small>Moves phones to an old network with weak encryption</small></span></label>
+    <label><input type="radio" name="attack" value="mitm">
+      <span><b>Listen in</b><small>Man-in-the-middle: sits between phone and network</small></span></label>
+    <label><input type="radio" name="attack" value="dos">
+      <span><b>Knock phones offline</b><small>Denial of service: tells phones they're banned</small></span></label>
+  </fieldset>
 </section>
 
 <section class="narrator" id="narrator" aria-live="polite">

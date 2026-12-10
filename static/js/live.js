@@ -127,7 +127,7 @@
 
   // ------------------------------------------------------------- the fake cell
   function launchFake() {
-    const attack = $("#attackSel").value;
+    const attack = document.querySelector("input[name=attack]:checked").value;
     const clone = $("#cloneChk").checked;
     // put it close to the busiest middle of the map, next to a real cell
     const centre = { x: AREA.w / 2, y: AREA.h / 2 };
@@ -595,7 +595,7 @@
     const b = $("#launchBtn");
     b.textContent = S.fake ? "Remove fake base station" : "Launch fake base station";
     b.classList.toggle("on", !!S.fake);
-    $("#attackSel").disabled = !!S.fake;
+    document.querySelectorAll("input[name=attack]").forEach((r) => { r.disabled = !!S.fake; });
     $("#cloneChk").disabled = !!S.fake;
   }
 
