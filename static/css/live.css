@@ -150,3 +150,15 @@
   .power input { width: 100%; }
   #map text { font-size: 24px; }
 }
+
+/* narrator: one plain sentence about what is happening right now */
+.narrator { display: flex; gap: 14px; align-items: center; padding: 12px 16px; margin-bottom: 14px; border-radius: 10px;
+  background: var(--surface-1); border: 1px solid var(--border); border-left: 5px solid var(--accent); box-shadow: var(--shadow); }
+.narrator .nar-ic { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; color: #fff; background: var(--accent); }
+.narrator b { display: block; font-size: 15px; font-weight: 600; }
+.narrator span#narNext { display: block; color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+.narrator.attack { border-left-color: var(--critical); }
+.narrator.attack .nar-ic { background: var(--critical); }
+.narrator.safe { border-left-color: var(--link-defense); }
+.narrator.safe .nar-ic { background: var(--link-defense); }

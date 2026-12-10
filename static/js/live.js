@@ -474,8 +474,36 @@
     return s;
   }
 
+  // one plain-language sentence about what is going on, plus a hint for what to try next
+  function narrate() {
+    const f = S.fake, st = S.stats, d = defs();
+    const n = (k) => st[k].size;
+    const phones = (k) => `${n(k)} phone${n(k) === 1 ? "" : "s"}`;
+    if (!f) return { kind: "", now: "Phones are connected to real towers. Every time a phone joins, the tower has to prove it is genuine.",
+      next: "Try it: choose an attack and press “Launch fake base station”." };
+    if (fakeBlocked()) return { kind: "safe", now: "Caught! The phones' reports gave the fake tower away, and the network told every phone to stay away from it.",
+      next: "Try switching a defence off, or remove the fake and pick a different attack." };
+    if (!n("lured")) return { kind: "attack", now: `A fake tower just switched on and is louder than the real ones${f.clone ? `. It pretends to be ${f.clone.short}` : ""}.`,
+      next: "Watch the phones near the red tower: phones always go for the strongest signal." };
+    const now = {
+      imsi: d.suci ? "Phones joined the fake tower, but SUCI concealment keeps their real IDs secret. They leave as soon as its fake security check fails."
+        : `The fake tower is stealing phone IDs (${phones("captured")} so far) because SUCI concealment is off.`,
+      downgrade: d.block2g ? "The fake tower is trying to push phones down to old 2G, but they refuse because 2G is blocked."
+        : `The fake tower pushed ${phones("downgraded")} down to 2G, where calls and texts can be listened to.`,
+      mitm: `${phones("intercepted")} now use the fake tower as a middleman. It turned encryption off, so the attacker can read their traffic.`,
+      dos: `The fake tower told ${phones("dos")} they are banned from 5G, so they gave up and have no service.`,
+    }[f.attack];
+    return { kind: "attack", now,
+      next: d.detect ? "The detector is collecting phone reports. It raises the alarm once at least two phones report problems."
+        : "Fake cell detection is off, so nothing stops this. Switch it back on under Defences." };
+  }
+
   function renderPanels() {
     $("#clock").textContent = clock(S.t);
+    const nar = narrate();
+    $("#narrator").className = `narrator ${nar.kind}`;
+    $("#narNow").textContent = nar.now;
+    $("#narNext").textContent = nar.next;
     const cs = chainStates();
     setHTML($("#chain"), CHAIN.map((c, i) => `<li class="${cs[i].cls}"><span class="num">${cs[i].cls.includes("blocked") ? "✓" : i + 1}</span>
       <span><b>${esc(c.t)}${cs[i].tag ? `<span class="tag">· ${esc(cs[i].tag)}</span>` : ""}</b><small>${esc(c.d)}</small></span></li>`).join(""));
