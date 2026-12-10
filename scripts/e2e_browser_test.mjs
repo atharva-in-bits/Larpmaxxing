@@ -84,10 +84,35 @@ async function main() {
   // ---------------------------------------------------------- live simulation page
   await send("Page.navigate", { url: BASE + "/?theme=light" });
 
+  await check("welcome screen opens on the first visit and closes", async () => {
+    await waitFor("document.querySelector('#intro') && document.querySelector('#intro').open", 120000);
+    await sleep(400);
+    await screenshot("00c_welcome.png");
+    await click("#introStart");
+    await waitFor("!document.querySelector('#intro').open");
+    // the dialog's close event (which stores the flag) fires just after it closes
+    await waitFor("localStorage.getItem('rbs-intro-seen') === '1'", 3000);
+    return "shown once, remembered";
+  });
+
   await check("live simulation starts and phones connect to real cells", async () => {
     await waitFor("document.querySelectorAll('#map [data-phone]').length === 10", 120000);
     await waitFor("document.querySelectorAll('#map .link.legit').length >= 8", 20000);
     return `${await evaluate("document.querySelectorAll('#map .tower').length")} towers, 10 phones`;
+  });
+
+  await check("narrator explains the current situation", async () => {
+    const now = await text("#narNow");
+    if (!now.includes("real towers")) throw new Error("narrator says: " + now);
+    return now;
+  });
+
+  await check("hovering a phone shows a tooltip", async () => {
+    await evaluate(`(() => { const el = document.querySelector('#map [data-phone] rect.body'); const r = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.x + 4, clientY: r.y + 4 })); })()`);
+    const tip = await evaluate("!document.querySelector('#mapTip').hidden && document.querySelector('#mapTip').textContent");
+    if (!tip || !tip.startsWith("Phone")) throw new Error("tooltip: " + tip);
+    return tip;
   });
 
   await check("fake base station lures phones and the detector flags it", async () => {
@@ -95,17 +120,31 @@ async function main() {
     await click("#launchBtn");
     await waitFor("document.querySelector('#map .fake') && document.querySelectorAll('#map .link.attack').length + document.querySelector('#chain').textContent.includes('phone') > 0", 30000);
     await waitFor("/High Risk|Suspicious/.test(document.querySelector('#verdict').textContent)", 60000);
+    await waitFor("document.querySelector('#narrator').classList.contains('safe')", 10000);
+    const fooled = await evaluate("document.querySelector('#report .tile b').textContent");
+    if (!(Number(fooled) > 0)) throw new Error("attack report shows " + fooled + " phones fooled");
     const verdict = await text("#verdict b");
     const ev = await evaluate("[...document.querySelectorAll('#evidence li')].map(l => l.firstChild.textContent).join('; ')");
     await sleep(2500);
     await screenshot("00_live_simulation.png");
-    return `${verdict} — ${ev}`;
+    return `${verdict} — ${ev} — report: ${fooled} phones fooled`;
   });
 
   await check("defences: SUCI concealment protects identities", async () => {
     const t = await evaluate("document.querySelector('#log').textContent");
     if (!/SUCI concealment kept Phone \d+'s identity hidden/.test(t)) throw new Error("no SUCI protection event in log");
     return "log shows identity protected";
+  });
+
+  await check("glossary term and attack step explanations open", async () => {
+    await click('#defSuciLabel .term, .defs-list [data-term="suci"]');
+    await waitFor("!document.querySelector('#termPop').hidden && document.querySelector('#termPop').textContent.includes('scrambled')");
+    const stillOn = await evaluate("document.querySelector('#defSuci').checked");
+    if (!stillOn) throw new Error("clicking the term toggled the defence");
+    await click('#chain [data-step="3"]');
+    await waitFor("document.querySelector('#chain li.open .more') && document.querySelector('#chain li.open .more').textContent.includes('What stops it')");
+    await click('#chain [data-step="3"]');
+    return "SUCI definition shown, step 4 explained";
   });
 
   await check("switching detection off and removing the fake", async () => {
@@ -115,6 +154,16 @@ async function main() {
     await click("#launchBtn");
     await waitFor("!document.querySelector('#map .fake')");
     return "detection toggle and fake removal work";
+  });
+
+  await check("experiment 'What does SUCI protect?' ends with stolen IDs", async () => {
+    await click('[data-exp="suci"]');
+    await waitFor("document.querySelector('#map .fake') && !document.querySelector('#defSuci').checked", 15000);
+    await waitFor("[...document.querySelectorAll('#report .tile')].some(t => t.textContent.includes('IDs stolen') && Number(t.querySelector('b').textContent) > 0)", 60000);
+    const stolen = await evaluate("[...document.querySelectorAll('#report .tile')].find(t => t.textContent.includes('IDs stolen')).querySelector('b').textContent");
+    await evaluate("document.querySelector('#defSuci').click()");
+    await click("#launchBtn");
+    return `${stolen} IDs stolen with SUCI off`;
   });
 
   await check("live page at phone width (390px) has no horizontal scroll", async () => {
