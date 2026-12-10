@@ -58,6 +58,15 @@ python -m http.server 8077 --directory _preview   # http://127.0.0.1:8077/Larpma
 
 ## The live simulation
 
+### Quick tour
+
+1. Open the page. Ten phones (blue) move around and connect to the real towers (blue lines).
+2. Pick an attack and press **Launch fake base station**. A red tower appears and phones near it switch over (red dashed lines).
+3. Watch the right-hand side: the attack steps light up, and the detector moves from Normal to Suspicious or High Risk as phones report problems. Once it's flagged, the phones go back to real towers.
+4. Click any phone to read its messages, drag the red tower around, or switch a defence off and launch again to see what changes.
+
+### Attack steps
+
 The attack follows the five steps of the rogue base station walkthrough on the [CafeTele 5G threat model](https://www.cafetele.com/labs/5g-security/threat-model/#rogue):
 
 1. **Camped on real cell.** Phones are attached to real cells and authenticate normally.
