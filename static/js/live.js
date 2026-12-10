@@ -571,7 +571,7 @@
   }
 
   function renderDetector() {
-    const d = defs(), v = S.verdict, box = $("#verdict");
+    const d = defs(), v = S.verdict, box = $("#verdict"), fill = $("#meter .fill");
     let cls = "", icon = "✓", title = "", sub = "", score = 0, ev = [];
     if (!d.detect) {
       cls = "off"; icon = "–"; title = "Detection is off";
@@ -598,10 +598,8 @@
     }
     box.className = `verdict ${cls}`;
     setHTML(box, `<span class="ic" aria-hidden="true">${icon}</span><span><b>${esc(title)}</b><small>${esc(sub)}</small></span>`);
-    $("#scaleMarker").style.left = `${Math.min(100, score)}%`;
-    $("#scaleCap").textContent = !d.detect ? "" : score > 0
-      ? "The arrow adds up the warning signs phones reported. The more signs, the further right."
-      : "No warning signs so far.";
+    fill.style.width = `${Math.min(100, score)}%`;
+    fill.style.background = score >= 60 ? "var(--critical)" : score >= 25 ? "var(--warning)" : "var(--good)";
     $("#detHint").textContent = d.detect ? "uses phone reports" : "";
     setHTML($("#evidence"), ev.length
       ? ev.slice(0, 6).map((i) => `<li>${esc(RULE_TEXT[i.rule] || i.detail)}<small>${i.count}×</small></li>`).join("")

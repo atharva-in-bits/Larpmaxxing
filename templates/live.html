@@ -103,11 +103,7 @@
     <section class="card detector" id="detector">
       <div class="card-h"><h2>Fake base station detector <button type="button" class="term q" data-term="risk" aria-label="How the detector decides">?</button></h2><span class="hint" id="detHint"></span></div>
       <div class="verdict" id="verdict"></div>
-      <div class="scale" aria-hidden="true">
-        <div class="zones"><span class="z1">Normal</span><span class="z2">Suspicious</span><span class="z3">High risk</span></div>
-        <div class="track"><i class="marker" id="scaleMarker"></i></div>
-      </div>
-      <p class="scale-cap" id="scaleCap"></p>
+      <div class="meter" id="meter" aria-hidden="true"><div class="fill"></div><i class="t1"></i><i class="t2"></i></div>
       <ul class="evidence" id="evidence"></ul>
     </section>
 
