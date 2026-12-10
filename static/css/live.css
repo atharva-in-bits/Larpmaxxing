@@ -194,3 +194,9 @@
 .attack-pick input:disabled + span { opacity: .55; cursor: not-allowed; }
 .attack-pick input:disabled:checked + span { opacity: 1; }
 @media (max-width: 900px) { .attack-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* map tooltips */
+.map-card { position: relative; }
+.map-tip { position: absolute; z-index: 5; max-width: 260px; pointer-events: none; padding: 8px 11px; border-radius: 8px;
+  background: var(--text-primary); color: var(--bg); font-size: 12.5px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+.map-tip b { display: block; font-size: 13px; }

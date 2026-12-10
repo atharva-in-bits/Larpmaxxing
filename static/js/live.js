@@ -391,8 +391,8 @@
 
   // --------------------------------------------------------------- drawing
   const px = (v) => (v * KM).toFixed(1);
-  const towerGlyph = (cls, x, y, label) => `
-    <g class="${cls}" transform="translate(${px(x)},${px(y)})">
+  const towerGlyph = (cls, x, y, label, attrs = "") => `
+    <g class="${cls}" ${attrs} transform="translate(${px(x)},${px(y)})">
       <path d="M0 -24 L-10 8 M0 -24 L10 8 M-6 -6 L6 -6" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <circle cy="-26" r="4.5" fill="currentColor"/>
       <path d="M-11 -36 a15 15 0 0 1 22 0 M-17 -43 a23 23 0 0 1 34 0" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>
@@ -405,10 +405,13 @@
     for (let i = 1; i < AREA.h; i++) g += `<line x1="0" y1="${i * KM}" x2="${AREA.w * KM}" y2="${i * KM}" stroke="var(--map-grid)" stroke-width="1.5"/>`;
     g += `<line x1="${AREA.w * KM}" y1="0" x2="${AREA.w * KM}" y2="${AREA.h * KM}" stroke="var(--border)" stroke-width="2"/>`;
     for (const c of S.cells) g += `<line class="backhaul" x1="${px(c.x)}" y1="${px(c.y)}" x2="${CORE.x - 70}" y2="${CORE.y}"/>`;
-    g += `<rect class="core-box" x="${CORE.x - 70}" y="${CORE.y - 45}" width="140" height="90" rx="12"/>
+    g += `<g data-core="1"><rect class="core-box" x="${CORE.x - 70}" y="${CORE.y - 45}" width="140" height="90" rx="12"/>
           <text class="core-text" x="${CORE.x}" y="${CORE.y - 4}" text-anchor="middle">5G core</text>
-          <text x="${CORE.x}" y="${CORE.y + 22}" text-anchor="middle">operator</text>`;
-    for (const c of S.cells) g += towerGlyph(c.partner ? "tower partner" : "tower", c.x, c.y, c.short);
+          <text x="${CORE.x}" y="${CORE.y + 22}" text-anchor="middle">operator</text></g>`;
+    for (const c of S.cells) {
+      g += towerGlyph(c.partner ? "tower partner" : "tower", c.x, c.y, c.short, `data-tower="${c.key}"`)
+        .replace("</g>", `<rect x="-24" y="-48" width="48" height="90" fill="transparent"/></g>`);
+    }
     $("#map").innerHTML = `<g id="static">${g}</g><g id="dyn"></g>`;
   }
 
@@ -599,6 +602,49 @@
     $("#cloneChk").disabled = !!S.fake;
   }
 
+  // ---------------------------------------------------------- map tooltips
+  const phoneSentence = (ph) => ({
+    normal: ph.serving ? `Connected to ${ph.serving.short}, a real tower. Safe.` : "Looking for a tower to join.",
+    fake: "Connected to the fake tower!",
+    mitm: "Talking through the fake tower. The attacker can read everything it sends.",
+    down: "Pushed down to 2G. Its calls and texts can be listened to.",
+    off: "No service: the fake tower told it that it is banned from 5G.",
+  }[ph.state]);
+
+  function tipFor(el) {
+    if (el.dataset.phone) {
+      const ph = S.phones.find((p) => p.id === el.dataset.phone);
+      return ph && `<b>Phone ${ph.n}</b>${esc(phoneSentence(ph))}<br>Click to read its messages.`;
+    }
+    if (el.dataset.tower) {
+      const c = S.cells.find((x) => x.key === el.dataset.tower);
+      if (!c) return "";
+      const n = S.phones.filter((p) => p.serving === c).length;
+      return `<b>${esc(c.short)}</b>${c.partner ? "A tower of a partner network (roaming). Phones trust it too." : "A real tower run by the operator."}<br>${n} phone${n === 1 ? "" : "s"} connected.`;
+    }
+    if (el.dataset.fake && S.fake) {
+      const n = S.phones.filter((p) => p.serving === S.fake).length;
+      return `<b>Fake base station</b>${S.fake.clone ? `Pretends to be ${esc(S.fake.clone.short)}.` : "Uses a made-up tower ID."} ${n} phone${n === 1 ? "" : "s"} connected.<br>Drag it to move it.`;
+    }
+    if (el.dataset.core) return "<b>5G core</b>The operator's central system. It checks SIM cards and runs the fake cell detector.";
+    return "";
+  }
+
+  function showTip(ev) {
+    const el = ev.target.closest && ev.target.closest("[data-phone],[data-tower],[data-fake],[data-core]");
+    const tip = $("#mapTip");
+    const html = el ? tipFor(el) : "";
+    if (!html) { hideTip(); return; }
+    setHTML(tip, html);
+    tip.hidden = false;
+    const box = tip.parentElement.getBoundingClientRect();
+    let x = ev.clientX - box.left + 16, y = ev.clientY - box.top + 16;
+    if (x + tip.offsetWidth > box.width - 8) x = ev.clientX - box.left - tip.offsetWidth - 12;
+    if (y + tip.offsetHeight > box.height - 8) y = ev.clientY - box.top - tip.offsetHeight - 12;
+    tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+  }
+  function hideTip() { $("#mapTip").hidden = true; }
+
   // -------------------------------------------------------------------- UI
   function bindUI() {
     $("#playBtn").addEventListener("click", () => {
@@ -648,7 +694,11 @@
       if (phoneEl) { S.selected = S.phones.find((p) => p.id === phoneEl.dataset.phone); S.userPicked = true; renderPhones(); return; }
       if (S.fake && ev.target.closest("[data-fake]")) { dragging = true; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); }
     });
-    svg.addEventListener("pointermove", (ev) => { if (dragging && S.fake) Object.assign(S.fake, toKm(ev)); });
+    svg.addEventListener("pointermove", (ev) => {
+      if (dragging && S.fake) { Object.assign(S.fake, toKm(ev)); hideTip(); return; }
+      showTip(ev);
+    });
+    svg.addEventListener("pointerleave", hideTip);
     const stop = () => { if (dragging) { dragging = false; log("info", `The fake base station was moved${S.fake && S.fake.clone ? `; it still claims to be ${S.fake.clone.short}` : ""}.`); } };
     svg.addEventListener("pointerup", stop);
     svg.addEventListener("pointercancel", stop);
