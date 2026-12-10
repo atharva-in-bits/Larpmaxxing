@@ -1,18 +1,11 @@
 # 5G Rogue Base Station Detection
 
-A rogue (fake) base station pretends to be part of a mobile network so that phones connect to it. This project simulates a small 5G network with some rogue stations in it, then tries to spot them from what the phones observe.
+A fake (rogue) base station pretends to be a real mobile tower so that phones connect to it. This project simulates a small 5G network, lets you switch on a fake base station, and shows how it gets detected from what the phones report.
 
-There are two ways to use it:
+- **Live simulation** (home page): watch phones connect to towers, launch a fake one, and see the detector catch it.
+- **Analysis dashboard**: runs 7 test scenarios in bulk and measures how accurate the detector is.
 
-- **Live simulation** (the home page): phones move around a city map and connect to real cells. You launch a fake base station, pick what it does, and watch phones fall for it. The detector picks it up from the phones' reports, and the network steers phones away. You can switch defences on and off to see what each one stops.
-- **Analysis dashboard**: runs 7 fixed test scenarios in bulk and measures how well the detector does (detection rate, false positives and so on).
-
-Under the hood:
-
-- a simulator for legitimate cells, rogue cells and phones (UEs)
-- a rule-based detector that scores each phone report and labels cells Normal, Suspicious or High Risk; both pages use the same detector
-- a SQLite database and a Flask API
-- the two web pages (HTML/CSS/JS, Chart.js for the dashboard charts)
+Built with Python (Flask, SQLite) and plain HTML/CSS/JavaScript. Both pages use the same rule-based detector.
 
 Live demo: **https://atharva-in-bits.github.io/Larpmaxxing/** (analysis dashboard: [analysis.html](https://atharva-in-bits.github.io/Larpmaxxing/analysis.html))
 
