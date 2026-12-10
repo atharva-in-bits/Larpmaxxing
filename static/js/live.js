@@ -827,6 +827,7 @@
       showTip(ev);
     });
     svg.addEventListener("pointerleave", hideTip);
+    window.addEventListener("resize", () => { hideTip(); $("#termPop").hidden = true; });
     const stop = () => { if (dragging) { dragging = false; log("info", `The fake base station was moved${S.fake && S.fake.clone ? `; it still claims to be ${S.fake.clone.short}` : ""}.`); } };
     svg.addEventListener("pointerup", stop);
     svg.addEventListener("pointercancel", stop);
