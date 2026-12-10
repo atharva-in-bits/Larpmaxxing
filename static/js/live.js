@@ -684,6 +684,30 @@
   }
   function hideTip() { $("#mapTip").hidden = true; }
 
+  // ------------------------------------------------------------- glossary
+  const TERMS = {
+    suci: ["SUCI", "The phone's permanent ID, scrambled with the operator's public key. Only the real operator can unscramble it, so a fake tower learns nothing."],
+    imsi: ["IMSI / SUPI", "The permanent ID of a SIM card. Anyone who learns it can track who you are and where you go. An IMSI catcher is a fake tower built to collect these IDs."],
+    "2g": ["2G / 3G", "Older mobile networks. 2G's encryption can be broken, and the network never proves it is genuine, which is why attackers try to push phones onto it."],
+    mitm: ["Man-in-the-middle", "The attacker sits between your phone and the real network, passing messages along while reading or changing them."],
+    dos: ["Denial of service", "Stopping you from using the network at all. Here the fake tower sends a message saying the phone is banned from 5G."],
+    cell: ["Cell / base station", "A mobile phone tower. Each one broadcasts an ID so phones know which network it belongs to, but nothing stops a fake tower from copying that ID."],
+    risk: ["How the detector decides", "Each phone report is checked against a list of warning signs (failed security check, signal too strong, ID requested unscrambled...). Suspicious means something is off. High risk needs at least two different kinds of warning sign, reported by at least two phones. One clue on its own is never treated as proof."],
+  };
+
+  function showTerm(btn) {
+    const pop = $("#termPop");
+    if (!pop.hidden && pop.dataset.for === btn.dataset.term) { pop.hidden = true; return; }
+    const [title, text] = TERMS[btn.dataset.term];
+    pop.innerHTML = `<b>${esc(title)}</b><p>${esc(text)}</p>`;
+    pop.dataset.for = btn.dataset.term;
+    pop.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - pop.offsetWidth - 8));
+    pop.style.left = `${left}px`;
+    pop.style.top = `${r.bottom + window.scrollY + 6}px`;
+  }
+
   // -------------------------------------------------------------------- UI
   function bindUI() {
     $("#playBtn").addEventListener("click", () => {
@@ -697,6 +721,12 @@
     }));
     $("#resetBtn").addEventListener("click", restart);
     $("#introBtn").addEventListener("click", openIntro);
+    document.addEventListener("click", (e) => {
+      const term = e.target.closest(".term");
+      if (term) { e.preventDefault(); e.stopPropagation(); showTerm(term); return; }
+      if (!e.target.closest("#termPop")) $("#termPop").hidden = true;
+    }, true);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#termPop").hidden = true; });
     $("#chain").addEventListener("click", (e) => {
       const b = e.target.closest("[data-step]");
       if (!b) return;
