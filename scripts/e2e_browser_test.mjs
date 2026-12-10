@@ -125,6 +125,7 @@ async function main() {
     if (!(Number(fooled) > 0)) throw new Error("attack report shows " + fooled + " phones fooled");
     const verdict = await text("#verdict b");
     const ev = await evaluate("[...document.querySelectorAll('#evidence li')].map(l => l.firstChild.textContent).join('; ')");
+    await evaluate("document.querySelector('#mapTip').hidden = true");
     await sleep(2500);
     await screenshot("00_live_simulation.png");
     return `${verdict} — ${ev} — report: ${fooled} phones fooled`;
