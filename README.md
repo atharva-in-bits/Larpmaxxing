@@ -247,8 +247,8 @@ Each scenario has a fixed default seed, so results are reproducible. You can ent
 
 ### Tests
 
-- `pytest`: 35 passed. These cover every rule, the metric formulas, each scenario's expected outcome, every API endpoint and the live detection endpoint.
-- Browser test (`scripts/e2e_browser_test.mjs`): 17/17 passed on both the local server and the static GitHub Pages build. On the live page it launches a fake cell and waits for the detector to flag it, checks the SUCI defence, toggles detection and removes the fake. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
+- `pytest`: 38 passed. These cover every rule, the metric formulas, each scenario's expected outcome, every API endpoint, and the live detection endpoint (including bad input). GitHub Actions runs them on every push and pull request.
+- Browser test (`scripts/e2e_browser_test.mjs`): 18/18 passed on the local server, the static build and the live GitHub Pages site. On the live page it launches a fake cell and waits for the detector to flag it, checks the SUCI defence, toggles detection, removes the fake, and checks the dark theme. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
 - We also ran every attack type with defences on and off: in all 12 runs the detector flagged the fake cell and the phones ended up back on real cells.
 
 ### Detection (simulated data, default seeds)
