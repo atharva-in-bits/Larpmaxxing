@@ -19,7 +19,6 @@
   </div>
   <div class="top-actions">
     <span class="sim-badge" title="Everything here is a software simulation">Simulated network</span>
-    <button id="introBtn" class="btn ghost">How it works</button>
     <a class="btn ghost" href="analysis.html">Analysis dashboard</a>
     <button id="themeBtn" class="btn ghost" aria-label="Toggle colour theme">Theme</button>
   </div>
@@ -114,26 +113,6 @@
 </div>
 
 <footer>Student project. Nothing here transmits radio signals or connects to a real network. Attack steps follow the CafeTele 5G threat model (rogue base station) and 3GPP TS 33.501 / TR 33.809.</footer>
-
-<dialog id="intro" class="intro" aria-labelledby="introTitle">
-  <h2 id="introTitle">What is a fake base station?</h2>
-  <p class="lead">Your phone connects to whichever mobile tower it hears best. A fake base station is a cheap radio that pretends to be a real tower, so that nearby phones connect to it instead.</p>
-  <ol class="intro-steps">
-    <li><span class="n">1</span><div><b>Phones trust the strongest signal</b>
-      <p>They don't ask who owns a tower before switching to it. A fake tower only has to be louder than the real one.</p></div></li>
-    <li><span class="n bad">2</span><div><b>The fake tower lies</b>
-      <p>It copies a real tower's name, then tries to steal the phone's ID, push it down to old 2G, listen in, or knock it offline.</p></div></li>
-    <li><span class="n good">3</span><div><b>Small clues give it away</b>
-      <p>Security checks that fail, a signal that's too strong for that tower, strange requests. Phones report these, and the network spots the fake.</p></div></li>
-  </ol>
-  <h3>Using this page</h3>
-  <ul class="intro-tips">
-    <li>Pick an attack and press <b>Launch fake base station</b>.</li>
-    <li>Click any phone on the map to read the messages it sends and receives.</li>
-    <li>Switch the <b>Defences</b> on and off to see what each one stops.</li>
-  </ul>
-  <form method="dialog"><button class="btn primary" id="introStart">Start exploring</button></form>
-</dialog>
 
 <script src="{{ url_for('static', filename='js/live.js') }}"></script>
 </body>
