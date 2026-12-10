@@ -28,6 +28,7 @@
   const N_PHONES = 10;
   const BAR_SECONDS = 25;               // phone ignores a cell after failed auth
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const pathLoss = (d) => 128.1 + 37.6 * Math.log10(Math.max(d, 0.035));
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
@@ -419,8 +420,10 @@
     }
     if (f) {
       const flagged = fakeBlocked();
+      // pulsing rings show the fake's power; they stand still if the user asked for less motion
+      const still = reduceMotion.matches;
       for (let i = 0; i < 3; i++) {
-        const r = 30 + ((S.t * 45 + i * 40) % 120) * (0.6 + f.boost / 35);
+        const r = 30 + (((still ? 0 : S.t * 45) + i * 40) % 120) * (0.6 + f.boost / 35);
         const o = Math.max(0, 0.55 - r / 260);
         g += `<circle class="ring" cx="${px(f.x)}" cy="${px(f.y) - 26}" r="${r.toFixed(1)}" opacity="${o.toFixed(2)}"/>`;
       }
