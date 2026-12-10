@@ -64,7 +64,7 @@
 
   const S = {
     cells: [], phones: [], fake: null, t: 0, speed: 1, playing: true,
-    timers: [], obs: [], particles: [], bubbles: [], selected: null, userPicked: false,
+    timers: [], obs: [], particles: [], selected: null, userPicked: false,
     verdict: null, analyzing: false, lastAnalyze: 0, detectorError: false,
     stats: null,
   };
@@ -106,7 +106,7 @@
   }
 
   function restart() {
-    S.t = 0; S.timers = []; S.obs = []; S.particles = []; S.bubbles = []; S.fake = null; S.verdict = null;
+    S.t = 0; S.timers = []; S.obs = []; S.particles = []; S.fake = null; S.verdict = null;
     S.stats = newStats(); S.selected = null; S.userPicked = false;
     $("#log").innerHTML = "";
     S.phones = Array.from({ length: N_PHONES }, (_, i) => {
@@ -184,7 +184,6 @@
       const was = ph.state;
       ph.state = "normal"; ph.serving = null;
       log("defense", was === "down" ? `Phone ${ph.n} came back to 5G from 2G.` : `Phone ${ph.n}'s lock-out timer ran out; it is looking for 5G again.`);
-      say(ph, was === "down" ? "Back on 5G" : "Trying 5G again", "defense");
     }
     if (ph.busy) return;
     const meas = measure(ph);
@@ -199,7 +198,6 @@
     if (best && (!curUsable || best.rank > cur.rank + HYSTERESIS_DB)) {
       if (cur && cur.st.fake && !curUsable) {
         log("defense", `The network told Phone ${ph.n} to stay away from the flagged fake cell; it moved to ${best.st.short}.`);
-        say(ph, "Warned! Back to safety", "defense");
         S.stats.blocked = true;
       }
       if (best.st.fake) attackFlow(ph, best); else legitAttach(ph, best);
@@ -226,12 +224,6 @@
     ph.flow.push({ t: S.t, kind, dir, text });
     if (ph.flow.length > 30) ph.flow.shift();
     if (ph.serving) pulse(ph, ph.serving, kind);
-  }
-
-  // a short speech bubble above a phone on the map
-  function say(ph, text, kind) {
-    S.bubbles = S.bubbles.filter((b) => b.ph !== ph);
-    S.bubbles.push({ ph, text, kind, t0: S.t, dur: 3.2 });
   }
 
   function pulse(ph, st, kind) { S.particles.push({ ph, st, kind, t0: S.t, dur: 0.6 }); }
@@ -262,7 +254,6 @@
     const f = S.fake, d = defs();
     ph.serving = f; ph.state = "fake";
     S.stats.lured.add(ph.id);
-    say(ph, "Ooh, a strong signal!", "attack");
     if (!S.userPicked && S.stats.lured.size === 1) S.selected = ph;
     log("attack", f.clone
       ? `Phone ${ph.n} switched to the fake cell. It looks like ${f.clone.short} but is much stronger.`
@@ -276,12 +267,10 @@
       if (d.suci) {
         flow(ph, "defense", "Phone → Fake cell", "Sends only the encrypted SUCI, so the fake learns nothing useful");
         S.stats.protectedId.add(ph.id);
-        say(ph, "My ID stays secret", "defense");
         log("defense", `SUCI concealment kept Phone ${ph.n}'s identity hidden from the fake cell.`);
       } else {
         flow(ph, "attack", "Phone → Fake cell", "Sends its permanent ID (SUPI/IMSI) in clear. Captured!");
         S.stats.captured.add(ph.id);
-        say(ph, "My ID was stolen!", "attack");
         log("attack", `The fake cell captured Phone ${ph.n}'s permanent identity (SUCI concealment is off).`);
       }
     };
@@ -296,7 +285,6 @@
           flow(ph, "defense", "Phone", "Authentication failed: the network couldn't prove it knows the SIM key. Leaving this cell.");
           report(ph, m, "attach", { identity_request: "supi_cleartext", auth_result: "mac_failure" });
           S.stats.authRejects.add(ph.id);
-          say(ph, "That tower is fake!", "defense");
           leave(`Phone ${ph.n} rejected the fake cell after its authentication check failed.`);
         },
       ]);
@@ -310,13 +298,11 @@
           if (d.block2g) {
             flow(ph, "defense", "Phone", "Refuses: 2G/3G fallback is turned off on this phone");
             S.stats.refused2g.add(ph.id);
-            say(ph, "No 2G for me", "defense");
             leave(`Phone ${ph.n} refused to drop to 2G.`);
           } else {
             flow(ph, "attack", "Phone", "Moves to 2G. Calls and texts now use weak encryption the attacker can break.");
             ph.state = "down"; ph.until = S.t + 18; ph.busy = false; ph.session++;
             S.stats.downgraded.add(ph.id);
-            say(ph, "Stuck on 2G", "attack");
             log("attack", `Phone ${ph.n} was pushed down to 2G, where its calls and texts can be intercepted.`);
           }
         },
@@ -331,7 +317,6 @@
           flow(ph, "attack", "Phone", "Accepts. All its traffic now goes through the attacker.");
           report(ph, m, "attach", { auth_result: "success", cipher_alg: "NEA0", integrity_alg: "NIA0" });
           ph.state = "mitm"; S.stats.intercepted.add(ph.id);
-          say(ph, "Someone is listening", "attack");
           log("attack", `Phone ${ph.n} is now talking through the attacker (man-in-the-middle).`);
         },
       ]);
@@ -343,7 +328,6 @@
           report(ph, m, "attach", { reject_cause: 7 });
           ph.state = "off"; ph.until = S.t + 15; ph.serving = null; ph.busy = false; ph.session++;
           S.stats.dos.add(ph.id);
-          say(ph, "No service!", "attack");
           log("attack", `Phone ${ph.n} was locked out of 5G by a fake reject message.`);
         },
       ]);
@@ -402,7 +386,6 @@
     S.timers.sort((a, b) => a.at - b.at);
     while (S.timers.length && S.timers[0].at <= S.t) S.timers.shift().fn();
     S.particles = S.particles.filter((p) => S.t - p.t0 < p.dur);
-    S.bubbles = S.bubbles.filter((b) => S.t - b.t0 < b.dur);
     if (S.fake && S.fake.relay && !S.phones.some((p) => p.state === "mitm" || (p.busy && p.serving === S.fake))) S.fake.relay = false;
   }
 
@@ -471,13 +454,6 @@
         <text y="-22" text-anchor="middle">${ph.id}</text>
         <rect x="-22" y="-26" width="44" height="52" fill="transparent"/>
       </g>`;
-    }
-    for (const b of S.bubbles) {
-      const w = b.text.length * 10.5 + 26, x = px(b.ph.x), y = px(b.ph.y) - 70;
-      const fade = Math.min(1, (b.dur - (S.t - b.t0)) * 2);
-      g += `<g class="bubble ${b.kind}" opacity="${fade.toFixed(2)}" transform="translate(${x},${y})">
-        <rect x="${-w / 2}" y="-20" width="${w}" height="34" rx="12"/><path d="M-7 14 0 24 7 14Z"/>
-        <text y="3" text-anchor="middle">${esc(b.text)}</text></g>`;
     }
     dyn.innerHTML = g;
   }

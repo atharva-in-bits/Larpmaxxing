@@ -200,12 +200,3 @@
 .map-tip { position: absolute; z-index: 5; max-width: 260px; pointer-events: none; padding: 8px 11px; border-radius: 8px;
   background: var(--text-primary); color: var(--bg); font-size: 12.5px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
 .map-tip b { display: block; font-size: 13px; }
-
-/* speech bubbles above phones */
-#map .bubble rect, #map .bubble path { fill: var(--surface-1); stroke-width: 2.5; }
-#map .bubble text { font-size: 18px; font-weight: 700; }
-#map .bubble.attack rect, #map .bubble.attack path { stroke: var(--link-attack); }
-#map .bubble.attack text { fill: var(--critical-ink); }
-#map .bubble.defense rect, #map .bubble.defense path { stroke: var(--link-defense); }
-#map .bubble.defense text { fill: var(--good-ink); }
-#map .bubble path { stroke-linejoin: round; }
