@@ -127,6 +127,16 @@ async function main() {
     return `scrollWidth ${sw}px`;
   });
 
+  await check("live page renders in the dark theme", async () => {
+    await send("Page.navigate", { url: BASE + "/?theme=dark" });
+    await waitFor("document.querySelectorAll('#map [data-phone]').length === 10", 120000);
+    const theme = await evaluate("document.documentElement.dataset.theme");
+    const bg = await evaluate("getComputedStyle(document.body).backgroundColor");
+    if (theme !== "dark" || bg === "rgb(244, 246, 249)") throw new Error(`theme ${theme}, background ${bg}`);
+    await evaluate("localStorage.removeItem('rbs-theme')");
+    return `dark theme, background ${bg}`;
+  });
+
   // ------------------------------------------------------------- analysis dashboard
   await send("Page.navigate", { url: BASE + "/analysis.html?theme=light" });
 
