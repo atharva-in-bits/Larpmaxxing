@@ -99,10 +99,17 @@
 .verdict.off .ic { background: var(--muted-mark); }
 .verdict.suspicious b { color: var(--warning-ink); }
 .verdict.high b { color: var(--critical-ink); }
-.meter { position: relative; height: 8px; border-radius: 99px; background: var(--surface-2); margin: 12px 0 4px; overflow: visible; }
-.meter .fill { height: 100%; width: 0; border-radius: 99px; background: var(--good); transition: width .5s, background .5s; }
-.meter i { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--text-secondary); opacity: .6; }
-.meter .t1 { left: 25%; } .meter .t2 { left: 60%; }
+/* detector scale: where the most suspicious cell sits between Normal and High risk */
+.scale { margin: 14px 0 2px; }
+.scale .zones { display: grid; grid-template-columns: 25fr 35fr 40fr; gap: 3px; font-size: 11.5px; font-weight: 600; }
+.scale .zones span { padding: 5px 6px; border-radius: 6px; text-align: center; }
+.scale .z1 { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-ink); }
+.scale .z2 { background: color-mix(in srgb, var(--warning) 22%, transparent); color: var(--warning-ink); }
+.scale .z3 { background: color-mix(in srgb, var(--critical) 18%, transparent); color: var(--critical-ink); }
+.scale .track { position: relative; height: 12px; }
+.scale .marker { position: absolute; top: 2px; left: 0; width: 0; height: 0; margin-left: -7px; transition: left .6s;
+  border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 10px solid var(--text-primary); }
+.scale-cap { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); }
 .evidence { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .evidence li { display: flex; gap: 8px; align-items: baseline; }
 .evidence li::before { content: "!"; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--critical); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; transform: translateY(2px); }
