@@ -566,7 +566,10 @@
     });
     document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
       S.speed = Number(b.dataset.speed);
-      document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".seg button").forEach((x) => {
+        x.classList.toggle("active", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      });
     }));
     $("#resetBtn").addEventListener("click", restart);
     $("#launchBtn").addEventListener("click", () => (S.fake ? removeFake() : launchFake()));
