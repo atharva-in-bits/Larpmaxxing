@@ -13,14 +13,14 @@ $multi = ($runs | Where-Object scenario_key -eq "multiple_anomalies" | Select-Ob
 $mixed = ($runs | Where-Object scenario_key -eq "mixed_evaluation" | Select-Object -First 1).id
 
 $shots = @(
-  @{ name = "01_overview_mixed.png";        url = "/?run=$mixed&theme=light#overview"; h = 1560 },
-  @{ name = "02_overview_multi_dark.png";   url = "/?run=$multi&theme=dark#overview"; h = 1560 },
-  @{ name = "03_alerts.png";                url = "/?run=$mixed#alerts";        h = 1100 },
-  @{ name = "04_stations.png";              url = "/?run=$mixed#stations";      h = 1100 },
-  @{ name = "05_observations.png";          url = "/?run=$multi#observations";  h = 1100 },
-  @{ name = "06_evaluation.png";            url = "/?theme=light#evaluation";   h = 1500 },
-  @{ name = "07_configuration.png";         url = "/#config";                   h = 1000 },
-  @{ name = "08_history.png";               url = "/#history";                  h = 800 }
+  @{ name = "01_overview_mixed.png";        url = "/analysis?run=$mixed&theme=light#overview"; h = 1560 },
+  @{ name = "02_overview_multi_dark.png";   url = "/analysis?run=$multi&theme=dark#overview"; h = 1560 },
+  @{ name = "03_alerts.png";                url = "/analysis?run=$mixed#alerts";        h = 1100 },
+  @{ name = "04_stations.png";              url = "/analysis?run=$mixed#stations";      h = 1100 },
+  @{ name = "05_observations.png";          url = "/analysis?run=$multi#observations";  h = 1100 },
+  @{ name = "06_evaluation.png";            url = "/analysis?theme=light#evaluation";   h = 1500 },
+  @{ name = "07_configuration.png";         url = "/analysis#config";                   h = 1000 },
+  @{ name = "08_history.png";               url = "/analysis#history";                  h = 800 }
 )
 foreach ($s in $shots) {
   $file = Join-Path $outAbs $s.name

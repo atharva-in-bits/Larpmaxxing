@@ -2,18 +2,23 @@
 
 A rogue (fake) base station pretends to be part of a mobile network so that phones connect to it. This project simulates a small 5G network with some rogue stations in it, then tries to spot them from what the phones observe.
 
-It has four parts:
+There are two ways to use it:
+
+- **Live simulation** (the home page): phones move around a city map and connect to real cells. You launch a fake base station, pick what it does, and watch phones fall for it. The detector picks it up from the phones' reports, and the network steers phones away. You can switch defences on and off to see what each one stops.
+- **Analysis dashboard**: runs 7 fixed test scenarios in bulk and measures how well the detector does (detection rate, false positives and so on).
+
+Under the hood:
 
 - a simulator for legitimate cells, rogue cells and phones (UEs)
-- a rule-based detector that scores each observation and labels cells Normal, Suspicious or High Risk
+- a rule-based detector that scores each phone report and labels cells Normal, Suspicious or High Risk; both pages use the same detector
 - a SQLite database and a Flask API
-- a dashboard (HTML/CSS/JS with Chart.js)
+- the two web pages (HTML/CSS/JS, Chart.js for the dashboard charts)
 
-Live demo: **https://atharva-in-bits.github.io/Larpmaxxing/**
+Live demo: **https://atharva-in-bits.github.io/Larpmaxxing/** (analysis dashboard: [analysis.html](https://atharva-in-bits.github.io/Larpmaxxing/analysis.html))
 
 Everything is simulated. Nothing transmits radio signals or connects to a real network: the rogue stations are just database records that describe what a phone would see. All results below come from this simulation, so they are not real-world numbers.
 
-![Dashboard overview](docs/screenshots/01_overview_mixed.png)
+![Live simulation](docs/screenshots/00_live_simulation.png)
 
 ## Running it
 
@@ -25,7 +30,8 @@ python -m venv .venv
 # source .venv/bin/activate     # Linux / macOS
 pip install -r requirements.txt
 
-python app.py                   # open http://127.0.0.1:5000
+python app.py                   # live simulation: http://127.0.0.1:5000
+                                # analysis dashboard: http://127.0.0.1:5000/analysis
 ```
 
 The first start creates `database/rbs_detection.db` and runs all 7 test scenarios, so the dashboard isn't empty.
@@ -58,6 +64,35 @@ python -m http.server 8077 --directory _preview   # http://127.0.0.1:8077/Larpma
 ```
 
 `render.yaml`, `Procfile` and `wsgi.py` are there if you'd rather run the real Flask server on Render.
+
+## The live simulation
+
+The attack follows the five steps of the rogue base station walkthrough on the [CafeTele 5G threat model](https://www.cafetele.com/labs/5g-security/threat-model/#rogue):
+
+1. **Camped on real cell.** Phones are attached to real cells and authenticate normally.
+2. **Attacker raises power.** The fake cell broadcasts the same network ID as a real cell, but louder.
+3. **Phones switch to the fake.** Phones pick the strongest cell, so they move over.
+4. **Capture & downgrade.** The fake asks for the phone's permanent ID and pushes it down to 2G.
+5. **Man-in-the-middle.** The fake relays traffic between the phone and the real network and can read it.
+
+You choose what the fake cell does:
+
+| Attack | What the fake cell does | What gives it away |
+|---|---|---|
+| IMSI catcher | asks for the phone's ID in clear, then tries to authenticate with a forged key | ID request in clear, failed authentication, signal too strong |
+| Downgrade to 2G | asks for the ID, then tells the phone to move to GSM | ID request in clear, 2G redirect |
+| Man-in-the-middle | relays the real network's authentication, then turns encryption off | encryption/integrity switched off |
+| Denial of service | sends a "5G not allowed" reject so the phone gives up | permanent reject cause |
+
+If "Copy a real cell's ID" is unchecked, the fake uses a made-up cell ID, which the detector also catches (unknown cell). You can drag the fake tower around the map and change its power while it runs.
+
+The three defences come from the same page:
+
+- **SUCI concealment**: phones encrypt their permanent ID, so the fake can't read it even if it asks.
+- **Block 2G/3G fallback**: phones refuse to be pushed down to GSM.
+- **Fake cell detection**: every phone report (registrations, plus measurement reports about neighbouring cells) goes to the detector. When a cell comes out Suspicious or High Risk, the network tells phones to avoid it. Phones also leave a cell by themselves when its authentication check fails, as real phones do.
+
+The page runs the phones in JavaScript, using the same radio model as the Python simulator. Every 1.2 seconds it sends the last 40 seconds of phone reports to `POST /api/live/analyze`, which runs the Python detection engine and returns the per-cell verdicts. The panel on the right explains each verdict in plain words.
 
 ## Threat model
 
@@ -101,7 +136,7 @@ flowchart LR
 ```
 
 ```
-app.py              Flask API and dashboard route
+app.py              Flask API and page routes
 pipeline.py         simulate -> store -> detect -> alert -> evaluate
 config.py           constants and default detection settings
 common/radio.py     path loss / RSRP model
@@ -109,7 +144,7 @@ simulator/          legitimate.py, rogue.py, ue.py, scenarios.py
 detection/          rules.py (R1-R10), engine.py, classifier.py
 evaluation/         metrics.py
 database/           schema.sql, db.py
-templates/, static/ dashboard
+templates/, static/ the live simulation page (live.*) and the analysis dashboard
 tests/              pytest tests
 scripts/            evaluation report, static build, browser test, screenshots
 ```
@@ -212,8 +247,9 @@ Each scenario has a fixed default seed, so results are reproducible. You can ent
 
 ### Tests
 
-- `pytest`: 34 passed. These cover every rule, the metric formulas, each scenario's expected outcome and every API endpoint.
-- Browser test (`scripts/e2e_browser_test.mjs`): 12/12 passed on both the local server and the live GitHub Pages site. It clicks through the dashboard (running scenarios, alerts, the observation drawer, CSV export, config changes, history, theme, phone width) and fails on any JavaScript error.
+- `pytest`: 35 passed. These cover every rule, the metric formulas, each scenario's expected outcome, every API endpoint and the live detection endpoint.
+- Browser test (`scripts/e2e_browser_test.mjs`): 17/17 passed on both the local server and the static GitHub Pages build. On the live page it launches a fake cell and waits for the detector to flag it, checks the SUCI defence, toggles detection and removes the fake. On the dashboard it runs scenarios and checks alerts, the observation drawer, CSV export, config changes, history and theme. It checks phone width on both pages and fails on any JavaScript error.
+- We also ran every attack type with defences on and off: in all 12 runs the detector flagged the fake cell and the phones ended up back on real cells.
 
 ### Detection (simulated data, default seeds)
 
@@ -241,6 +277,7 @@ What we take from this:
 
 | | |
 |---|---|
+| Live simulation ![](docs/screenshots/00_live_simulation.png) | Live simulation, phone width ![](docs/screenshots/00b_live_mobile.png) |
 | Overview (light) ![](docs/screenshots/01_overview_mixed.png) | Overview, multiple anomalies (dark) ![](docs/screenshots/02_overview_multi_dark.png) |
 | Alerts ![](docs/screenshots/03_alerts.png) | Base stations ![](docs/screenshots/04_stations.png) |
 | UE observations ![](docs/screenshots/05_observations.png) | Evaluation ![](docs/screenshots/06_evaluation.png) |
@@ -262,6 +299,7 @@ What we take from this:
 | `GET /api/registry` | authorized PLMNs and cells |
 | `GET /api/config`, `PUT /api/config` | read / change detection settings (`{"reset": true}` restores defaults) |
 | `GET /api/runs/<id>/export.csv` | labelled data as CSV |
+| `POST /api/live/analyze` | run the detector on phone reports from the live page (nothing is stored) |
 | `GET /api/health` | health check |
 
 ## Limitations

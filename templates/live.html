@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fake Base Station Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 4 8v8c0 6.6 5.1 11.6 12 13 6.9-1.4 12-6.4 12-13V8L16 3Z' fill='%23257de0'/%3E%3Ccircle cx='16' cy='17' r='3' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/live.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 4 9v7c0 6.6 5.1 11.3 12 12 6.9-.7 12-5.4 12-12V9L16 4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 16.5a5 5 0 0 1 10 0M8.5 14a8.6 8.6 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>
+    <div>
+      <h1>Fake Base Station Lab</h1>
+      <p class="sub">Watch phones connect to a 5G network, launch a fake cell, and see how it gets caught</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="sim-badge" title="Everything here is a software simulation">Simulated network</span>
+    <a class="btn ghost" href="analysis.html">Analysis dashboard</a>
+    <button id="themeBtn" class="btn ghost" aria-label="Toggle colour theme">Theme</button>
+  </div>
+</header>
+
+<section class="card toolbar">
+  <div class="tb-group">
+    <button id="playBtn" class="btn primary" aria-pressed="true">Pause</button>
+    <div class="seg" role="group" aria-label="Simulation speed">
+      <button data-speed="1" class="active">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+    </div>
+    <button id="resetBtn" class="btn">Restart</button>
+    <span class="clock" id="clock">0:00</span>
+  </div>
+  <div class="tb-group attack-ctrls">
+    <label>Attack
+      <select id="attackSel">
+        <option value="imsi">IMSI catcher (steal phone identity)</option>
+        <option value="downgrade">Downgrade to 2G</option>
+        <option value="mitm">Man-in-the-middle</option>
+        <option value="dos">Denial of service</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="cloneChk" checked> Copy a real cell's ID</label>
+    <label class="power">Fake cell power <span id="powerLbl">Very strong</span>
+      <input type="range" id="powerRange" min="0" max="35" step="5" value="25">
+    </label>
+    <button id="launchBtn" class="btn danger-solid">Launch fake base station</button>
+  </div>
+</section>
+
+<div class="live-grid">
+  <div class="main-col">
+  <section class="card map-card">
+    <div class="card-h">
+      <h2>City map</h2>
+      <span class="hint" id="mapHint">Click a phone to follow it. After launching, drag the red tower to move it.</span>
+    </div>
+    <svg id="map" viewBox="0 0 1400 900" role="img" aria-label="Map of base stations and phones"></svg>
+    <div class="legend">
+      <span><i class="lg-line legit"></i>Legitimate link</span>
+      <span><i class="lg-line attack"></i>Attack</span>
+      <span><i class="lg-line defense"></i>Defence</span>
+      <span><i class="lg-dot" style="background:var(--ph-normal)"></i>Phone safe</span>
+      <span><i class="lg-dot" style="background:var(--ph-fake)"></i>On fake cell</span>
+      <span><i class="lg-dot" style="background:var(--ph-down)"></i>Downgraded / no service</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>What's happening</h2><span class="hint">newest first</span></div>
+    <ul class="log" id="log"></ul>
+  </section>
+  </div>
+
+  <aside class="side">
+    <section class="card">
+      <div class="card-h"><h2>How the attack unfolds</h2></div>
+      <ol class="chain" id="chain"></ol>
+    </section>
+
+    <section class="card detector" id="detector">
+      <div class="card-h"><h2>Fake base station detector</h2><span class="hint" id="detHint"></span></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="meter" id="meter" aria-hidden="true"><div class="fill"></div><i class="t1"></i><i class="t2"></i></div>
+      <ul class="evidence" id="evidence"></ul>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>Defences</h2></div>
+      <div class="defs-list">
+        <label class="toggle"><input type="checkbox" id="defSuci" checked><span class="sw"></span>
+          <span><b>SUCI concealment</b><small>Phones encrypt their permanent ID, so a fake cell can't read it.</small></span></label>
+        <label class="toggle"><input type="checkbox" id="def2g" checked><span class="sw"></span>
+          <span><b>Block 2G/3G fallback</b><small>Phones refuse to drop to old networks with weak encryption.</small></span></label>
+        <label class="toggle"><input type="checkbox" id="defDetect" checked><span class="sw"></span>
+          <span><b>Fake cell detection</b><small>The network checks phone reports and tells phones to avoid flagged cells.</small></span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2 id="flowTitle">Phone messages</h2><span class="hint" id="flowHint">select a phone on the map</span></div>
+      <div class="phones" id="phones"></div>
+      <ol class="flow" id="flow"></ol>
+    </section>
+  </aside>
+</div>
+
+<footer>Student project. Nothing here transmits radio signals or connects to a real network. Attack steps follow the CafeTele 5G threat model (rogue base station) and 3GPP TS 33.501 / TR 33.809.</footer>
+
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+</body>
+</html>

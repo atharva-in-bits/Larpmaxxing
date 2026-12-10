@@ -81,7 +81,54 @@ async function main() {
   });
   await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+  // ---------------------------------------------------------- live simulation page
   await send("Page.navigate", { url: BASE + "/?theme=light" });
+
+  await check("live simulation starts and phones connect to real cells", async () => {
+    await waitFor("document.querySelectorAll('#map [data-phone]').length === 10", 120000);
+    await waitFor("document.querySelectorAll('#map .link.legit').length >= 8", 20000);
+    return `${await evaluate("document.querySelectorAll('#map .tower').length")} towers, 10 phones`;
+  });
+
+  await check("fake base station lures phones and the detector flags it", async () => {
+    await evaluate("document.querySelector('[data-speed=\"4\"]').click()");
+    await click("#launchBtn");
+    await waitFor("document.querySelector('#map .fake') && document.querySelectorAll('#map .link.attack').length + document.querySelector('#chain').textContent.includes('phone') > 0", 30000);
+    await waitFor("/High Risk|Suspicious/.test(document.querySelector('#verdict').textContent)", 60000);
+    const verdict = await text("#verdict b");
+    const ev = await evaluate("[...document.querySelectorAll('#evidence li')].map(l => l.firstChild.textContent).join('; ')");
+    await sleep(2500);
+    await screenshot("00_live_simulation.png");
+    return `${verdict} — ${ev}`;
+  });
+
+  await check("defences: SUCI concealment protects identities", async () => {
+    const t = await evaluate("document.querySelector('#log').textContent");
+    if (!/SUCI concealment kept Phone \d+'s identity hidden/.test(t)) throw new Error("no SUCI protection event in log");
+    return "log shows identity protected";
+  });
+
+  await check("switching detection off and removing the fake", async () => {
+    await evaluate("document.querySelector('#defDetect').click()");
+    await waitFor("document.querySelector('#verdict').textContent.includes('Detection is off')");
+    await evaluate("document.querySelector('#defDetect').click()");
+    await click("#launchBtn");
+    await waitFor("!document.querySelector('#map .fake')");
+    return "detection toggle and fake removal work";
+  });
+
+  await check("live page at phone width (390px) has no horizontal scroll", async () => {
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await sleep(600);
+    const sw = await evaluate("document.documentElement.scrollWidth");
+    await screenshot("00b_live_mobile.png");
+    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    if (sw > 390) throw new Error("scrollWidth " + sw);
+    return `scrollWidth ${sw}px`;
+  });
+
+  // ------------------------------------------------------------- analysis dashboard
+  await send("Page.navigate", { url: BASE + "/analysis.html?theme=light" });
 
   await check("dashboard loads, Chart.js present, KPIs rendered", async () => {
     // generous timeout: the GitHub Pages build first downloads and starts Pyodide

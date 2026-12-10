@@ -37,8 +37,9 @@ def zip_app(dest):
             for f in files:
                 if f.endswith((".py", ".sql")):
                     zf.write(f, os.path.relpath(f, ROOT).replace(os.sep, "/"))
-        # templates are needed only because create_app() registers the "/" route
-        zf.write(os.path.join(ROOT, "templates", "index.html"), "templates/index.html")
+        # templates are only needed because create_app() registers the page routes
+        for name in os.listdir(os.path.join(ROOT, "templates")):
+            zf.write(os.path.join(ROOT, "templates", name), "templates/" + name)
 
 
 def download_wheels(dest):
@@ -50,18 +51,27 @@ def download_wheels(dest):
     return wheels
 
 
-def render_index():
+PAGES = {                      # output file -> (Flask route, the page's own script)
+    "index.html": ("/", "live.js"),
+    "analysis.html": ("/analysis", "dashboard.js"),
+}
+
+
+def render_page(client, route, script):
+    html = client.get(route).get_data(as_text=True)
+    html = html.replace('"/static/', '"static/')                     # site is served from a sub-path
+    html, n = re.subn(rf'<script src="static/js/{re.escape(script)}"></script>',
+                      f'<script src="static/js/pyodide-bridge.js" data-app="{script}"></script>', html)
+    if n != 1:
+        raise SystemExit(f"could not find the {script} script tag in {route}")
+    return html.replace(">Simulated data</span>", ">Simulated data &middot; runs in your browser</span>")                .replace(">Simulated network</span>", ">Simulated network &middot; runs in your browser</span>")
+
+
+def render_pages():
     from app import create_app
     with tempfile.TemporaryDirectory() as tmp:
-        app = create_app(os.path.join(tmp, "build.db"))
-        html = app.test_client().get("/").get_data(as_text=True)
-    html = html.replace('"/static/', '"static/')                     # site is served from a sub-path
-    html, n = re.subn(r'<script src="static/js/dashboard\.js"></script>',
-                      '<script src="static/js/pyodide-bridge.js"></script>', html)
-    if n != 1:
-        raise SystemExit("could not find the dashboard.js script tag in the rendered page")
-    html = html.replace(">Simulated data</span>", ">Simulated data &middot; runs in your browser</span>")
-    return html
+        client = create_app(os.path.join(tmp, "build.db")).test_client()
+        return {name: render_page(client, route, script) for name, (route, script) in PAGES.items()}
 
 
 def build(out):
@@ -69,9 +79,9 @@ def build(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, "pyapp"))
     shutil.copytree(os.path.join(ROOT, "static"), os.path.join(out, "static"))
-    shutil.copytree(os.path.join(ROOT, "docs", "screenshots"), os.path.join(out, "docs", "screenshots"))
-    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(render_index())
+    for name, html in render_pages().items():
+        with open(os.path.join(out, name), "w", encoding="utf-8") as fh:
+            fh.write(html)
     zip_app(os.path.join(out, "pyapp", "rbs_app.zip"))
     wheels = download_wheels(os.path.join(out, "pyapp"))
     with open(os.path.join(out, "pyapp", "manifest.json"), "w", encoding="utf-8") as fh:

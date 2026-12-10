@@ -11,6 +11,7 @@
   "use strict";
   const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/";
   const here = new URL(".", document.currentScript.src);          // .../static/js/
+  const appScript = document.currentScript.dataset.app || "dashboard.js";   // the page's own script
   const siteRoot = new URL("../../", here);                        // site root
 
   // ---------------------------------------------------------------- loading UI
@@ -121,7 +122,7 @@ _handle`);
 
   const ready = boot();
   ready
-    .then(() => loadScript(new URL("dashboard.js", here).href))
+    .then(() => loadScript(new URL(appScript, here).href))
     .then(() => overlay.remove())
     .catch((e) => {
       overlay.classList.add("error");

@@ -14,7 +14,7 @@ import config
 import pipeline
 from database import db
 from detection.classifier import LEVELS, validate_thresholds
-from detection.engine import fingerprint
+from detection.engine import DetectionEngine, fingerprint
 from detection.rules import CATEGORY_LABELS
 from simulator.scenarios import SCENARIOS
 
@@ -52,8 +52,51 @@ def create_app(db_path=None):
 
     # ------------------------------------------------------------------ pages
     @app.get("/")
-    def index():
-        return render_template("index.html")
+    def live_page():
+        return render_template("live.html")
+
+    @app.get("/analysis")
+    @app.get("/analysis.html")
+    def analysis_page():
+        return render_template("dashboard.html")
+
+    # -------------------------------------------------------- live simulation
+    LIVE_FIELDS = {
+        "step": 0, "ue_id": None, "ue_x_km": None, "ue_y_km": None, "event": "camp",
+        "plmn": None, "nci": None, "pci": None, "tac": None, "arfcn": None,
+        "rsrp_dbm": None, "reselection_priority": 0, "auth_result": "not_attempted",
+        "cipher_alg": None, "integrity_alg": None, "identity_request": "none",
+        "reject_cause": None, "redirect_rat": None, "emergency": 0,
+    }
+    LIVE_REQUIRED = ("ue_id", "ue_x_km", "ue_y_km", "plmn", "nci", "pci", "tac", "arfcn", "rsrp_dbm")
+
+    @app.post("/api/live/analyze")
+    def live_analyze():
+        """Run the detector on observations sent by the live simulation page.
+
+        Nothing is stored: the page keeps a sliding window of recent phone reports
+        and sends it here; we return the per-report results and the per-cell verdicts.
+        """
+        body = request.get_json(silent=True) or {}
+        raw = body.get("observations")
+        if not isinstance(raw, list) or len(raw) > 2000:
+            return jsonify({"error": "observations must be a list of at most 2000 reports"}), 400
+        obs = []
+        for i, o in enumerate(raw):
+            if not isinstance(o, dict) or any(o.get(k) is None for k in LIVE_REQUIRED):
+                return jsonify({"error": f"report {i} is missing one of {', '.join(LIVE_REQUIRED)}"}), 400
+            rec = {k: o.get(k, d) for k, d in LIVE_FIELDS.items()}
+            rec["nci"], rec["pci"], rec["tac"], rec["arfcn"] = (int(rec[k]) for k in ("nci", "pci", "tac", "arfcn"))
+            obs.append(rec)
+        with conn_ctx() as conn:
+            engine = DetectionEngine(db.load_registry(conn), db.get_detection_config(conn))
+        results, total_ms = engine.analyze_batch(obs)
+        cells = engine.aggregate_cells(obs, results)
+        for c in cells:
+            c.pop("label", None)
+        return jsonify({"results": [{k: r[k] for k in ("score", "classification", "indicators", "categories")}
+                                    for r in results],
+                        "cells": cells, "total_ms": round(total_ms, 3)})
 
     # --------------------------------------------------------------- metadata
     @app.get("/api/health")

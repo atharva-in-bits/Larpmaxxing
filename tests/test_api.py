@@ -4,7 +4,40 @@
 def test_health_and_index(client):
     assert client.get("/api/health").json["data_source"] == "SIMULATED"
     page = client.get("/")
-    assert page.status_code == 200 and b"Rogue Base Station" in page.data
+    assert page.status_code == 200 and b"Fake Base Station Lab" in page.data
+    for route in ("/analysis", "/analysis.html"):
+        page = client.get(route)
+        assert page.status_code == 200 and b"Rogue Base Station" in page.data
+
+
+def _live_report(client, ue, **extra):
+    cell = client.get("/api/registry").json["cells"][0]
+    rec = {"step": 1, "ue_id": ue, "ue_x_km": cell["x_km"] + 0.5, "ue_y_km": cell["y_km"], "event": "attach",
+           "plmn": cell["plmn"], "nci": cell["nci"], "pci": cell["pci"], "tac": cell["tac"], "arfcn": cell["arfcn"],
+           "rsrp_dbm": -90.0, "reselection_priority": 5}
+    rec.update(extra)
+    return rec
+
+
+def test_live_analyze(client):
+    normal = [_live_report(client, f"P{i}", auth_result="success", cipher_alg="NEA2", integrity_alg="NIA2") for i in range(3)]
+    r = client.post("/api/live/analyze", json={"observations": normal})
+    assert r.status_code == 200
+    assert all(c["classification"] == "Normal" for c in r.json["cells"])
+
+    # a cloned cell that fails authentication and asks for identities in clear, seen by two phones
+    fake = [_live_report(client, f"P{i}", identity_request="supi_cleartext", auth_result="mac_failure") for i in range(2)]
+    r = client.post("/api/live/analyze", json={"observations": normal + fake})
+    cell = r.json["cells"][0]
+    assert cell["classification"] == "High Risk" and "label" not in cell
+    assert {"auth_mac_failure", "identity_cleartext"} <= {i["rule"] for i in cell["indicators"]}
+
+    # the same evidence from only one phone is not enough for High Risk
+    r = client.post("/api/live/analyze", json={"observations": normal + fake[:1]})
+    assert r.json["cells"][0]["classification"] != "High Risk"
+
+    assert client.post("/api/live/analyze", json={"observations": "x"}).status_code == 400
+    assert client.post("/api/live/analyze", json={"observations": [{"ue_id": "P1"}]}).status_code == 400
 
 
 def test_scenarios_and_registry(client):
