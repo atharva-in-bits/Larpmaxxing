@@ -209,3 +209,5 @@
 #map .bubble.defense rect, #map .bubble.defense path { stroke: var(--link-defense); }
 #map .bubble.defense text { fill: var(--good-ink); }
 #map .bubble path { stroke-linejoin: round; }
+
+.flow .tech { display: block; margin-top: 2px; font-size: 11px; color: var(--text-secondary); background: none; font-family: ui-monospace, Consolas, monospace; }
