@@ -75,7 +75,7 @@ Pick one of the four attacks, and switch **Defences** off to see the same attack
 
 ### Quick tour
 
-1. Open the page. Ten phones (blue) move around and connect to the real towers (blue lines).
+1. Open the **City simulation** tab. Ten phones (blue) move around and connect to the real towers (blue lines).
 2. Pick an attack and press **Launch fake base station**. A red tower appears and phones near it switch over (red dashed lines).
 3. Watch the right-hand side: the attack steps light up, and the detector moves from Normal to Suspicious or High Risk as phones report problems. Once it's flagged, the phones go back to real towers.
 4. Click any phone to read its messages, drag the red tower around, or switch a defence off and launch again to see what changes.
