@@ -89,6 +89,20 @@
     bindUI();
     restart();
     requestAnimationFrame(frame);
+    showIntroOnFirstVisit();
+  }
+
+  // the welcome dialog opens once per browser; "How it works" reopens it (?intro=0 skips it)
+  function showIntroOnFirstVisit() {
+    if (new URLSearchParams(location.search).get("intro") === "0") return;
+    let seen = false;
+    try { seen = localStorage.getItem("rbs-intro-seen") === "1"; } catch (_) { /* no storage */ }
+    if (!seen) openIntro();
+  }
+  function openIntro() {
+    const dlg = $("#intro");
+    if (dlg.open) return;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   }
 
   function restart() {
@@ -597,6 +611,8 @@
       document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("active", x === b));
     }));
     $("#resetBtn").addEventListener("click", restart);
+    $("#introBtn").addEventListener("click", openIntro);
+    $("#intro").addEventListener("close", () => { try { localStorage.setItem("rbs-intro-seen", "1"); } catch (_) { /* ignore */ } });
     $("#launchBtn").addEventListener("click", () => (S.fake ? removeFake() : launchFake()));
     $("#powerRange").addEventListener("input", () => {
       const b = Number($("#powerRange").value);

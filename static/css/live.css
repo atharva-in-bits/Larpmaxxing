@@ -162,3 +162,22 @@
 .narrator.attack .nar-ic { background: var(--critical); }
 .narrator.safe { border-left-color: var(--link-defense); }
 .narrator.safe .nar-ic { background: var(--link-defense); }
+
+/* welcome dialog */
+.intro { max-width: 620px; width: calc(100% - 32px); border: 1px solid var(--border); border-radius: 14px; padding: 26px 28px;
+  background: var(--surface-1); color: var(--text-primary); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.intro::backdrop { background: rgba(15, 20, 30, .55); }
+.intro h2 { font-size: 21px; margin-bottom: 8px; }
+.intro h3 { font-size: 14px; margin: 18px 0 6px; }
+.intro .lead { margin: 0 0 16px; color: var(--text-secondary); font-size: 14.5px; }
+.intro-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.intro-steps li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; }
+.intro-steps .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--accent); }
+.intro-steps .n.bad { background: var(--critical); }
+.intro-steps .n.good { background: var(--link-defense); }
+.intro-steps b { font-size: 14.5px; }
+.intro-steps p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13.5px; }
+.intro-tips { margin: 0 0 20px; padding-left: 20px; color: var(--text-secondary); font-size: 13.5px; }
+.intro-tips li { margin: 3px 0; }
+.intro form { display: flex; justify-content: flex-end; margin: 0; }
+@media (max-width: 720px) { .intro { padding: 20px 18px; } }
