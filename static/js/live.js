@@ -707,32 +707,6 @@
   }
   function hideTip() { $("#mapTip").hidden = true; }
 
-  // ------------------------------------------------------------ experiments
-  const EXPERIMENTS = {
-    suci: { attack: "imsi", clone: true, suci: false, block2g: true, detect: true,
-      say: "Experiment: SUCI concealment is off. Watch the phones that join the fake tower hand over their real IDs." },
-    "2g": { attack: "downgrade", clone: true, suci: true, block2g: false, detect: true,
-      say: "Experiment: 2G is allowed. Watch phones get pushed down to the old network (orange)." },
-    blind: { attack: "mitm", clone: true, suci: true, block2g: true, detect: false,
-      say: "Experiment: fake cell detection is off. Nothing warns the phones, so the attacker keeps listening." },
-    madeup: { attack: "imsi", clone: false, suci: true, block2g: true, detect: true,
-      say: "Experiment: the fake tower uses a made-up ID. The detector knows every real tower, so this one stands out." },
-  };
-
-  function runExperiment(key) {
-    const e = EXPERIMENTS[key];
-    restart();
-    document.querySelector(`input[name=attack][value=${e.attack}]`).checked = true;
-    $("#cloneChk").checked = e.clone;
-    $("#defSuci").checked = e.suci;
-    $("#def2g").checked = e.block2g;
-    $("#defDetect").checked = e.detect;
-    if (!S.playing) $("#playBtn").click();
-    log("info", e.say);
-    S.timers.push({ at: S.t + 3, fn: launchFake });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   // ------------------------------------------------------------- glossary
   const TERMS = {
     suci: ["SUCI", "The phone's permanent ID, scrambled with the operator's public key. Only the real operator can unscramble it, so a fake tower learns nothing."],
@@ -770,7 +744,6 @@
     }));
     $("#resetBtn").addEventListener("click", restart);
     $("#introBtn").addEventListener("click", openIntro);
-    document.querySelectorAll("[data-exp]").forEach((b) => b.addEventListener("click", () => runExperiment(b.dataset.exp)));
     document.addEventListener("click", (e) => {
       const term = e.target.closest(".term");
       if (term) { e.preventDefault(); e.stopPropagation(); showTerm(term); return; }
