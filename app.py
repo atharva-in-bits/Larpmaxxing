@@ -62,6 +62,11 @@ def create_app(db_path=None):
     def analysis_page():
         return render_template("dashboard.html")
 
+    @app.get("/architecture")
+    @app.get("/5g-architecture")
+    def architecture_page():
+        return render_template("architecture.html")
+
     # -------------------------------------------------------- live simulation
     LIVE_FIELDS = {
         "step": 0, "ue_id": None, "ue_x_km": None, "ue_y_km": None, "event": "camp",
@@ -193,9 +198,18 @@ def create_app(db_path=None):
 
     @app.get("/api/live/sim/state")
     def live_sim_state():
-        sim_id = _sim_id()
+        req_id = request.args.get("sim_id")
         since_log_seq = request.args.get("since_log_seq", 0, type=int)
-        sim = _get_or_create_sim(sim_id)
+        if req_id:
+            sim_id = req_id
+            sim = _get_or_create_sim(sim_id)
+        else:
+            latest_id, latest_sim = sim_manager.get_latest()
+            if latest_sim is not None:
+                sim_id, sim = latest_id, latest_sim
+            else:
+                sim_id = "default"
+                sim = _get_or_create_sim(sim_id)
         snap = sim.snapshot(since_log_seq=since_log_seq)
         snap["sim_id"] = sim_id
         return jsonify(snap)

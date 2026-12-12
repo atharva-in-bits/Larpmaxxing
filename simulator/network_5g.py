@@ -923,6 +923,8 @@ class Live5GSimulation:
                     "window_s": WINDOW_S,
                     "buffered_reports": len(self.obs),
                 },
+                "ue_contexts": list(self.amf.ue_contexts.values()),
+                "n3_tunnels": dict(self.upf.n3_tunnels),
             },
         }
 
@@ -933,19 +935,28 @@ class SimulationManager:
     def __init__(self):
         self._lock = threading.Lock()
         self._sessions: dict[str, Live5GSimulation] = {}
+        self._last_sim_id: str | None = None
 
     def start(self, sim_id: str, registry: dict, det_config: dict, seed: int | None = None) -> Live5GSimulation:
         sim = Live5GSimulation(registry, det_config, seed=seed)
         with self._lock:
             self._sessions[sim_id] = sim
+            self._last_sim_id = sim_id
         return sim
 
     def get_or_create(self, sim_id: str, registry: dict, det_config: dict) -> Live5GSimulation:
         with self._lock:
             sim = self._sessions.get(sim_id)
-        if sim is None:
-            return self.start(sim_id, registry, det_config)
-        return sim
+            if sim is not None:
+                self._last_sim_id = sim_id
+                return sim
+        return self.start(sim_id, registry, det_config)
+
+    def get_latest(self) -> tuple[str, Live5GSimulation] | tuple[None, None]:
+        with self._lock:
+            if self._last_sim_id and self._last_sim_id in self._sessions:
+                return self._last_sim_id, self._sessions[self._last_sim_id]
+            return None, None
 
     def get(self, sim_id: str) -> Live5GSimulation | None:
         with self._lock:

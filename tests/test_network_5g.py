@@ -79,3 +79,7 @@ def test_5g_sim_api_validation_and_state(client):
     assert cfg["defences"] == {"suci": False, "block2g": False, "detect": False}
     st = client.get("/api/live/sim/state").json
     assert len(st["cells"]) == 14 and len(st["phones"]) == 10
+    assert "ue_contexts" in st["core"] and "n3_tunnels" in st["core"]
+    for route in ("/architecture", "/5g-architecture"):
+        page = client.get(route)
+        assert page.status_code == 200 and b"5G Architecture" in page.data
