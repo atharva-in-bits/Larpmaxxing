@@ -82,4 +82,4 @@ def test_5g_sim_api_validation_and_state(client):
     assert "ue_contexts" in st["core"] and "n3_tunnels" in st["core"]
     for route in ("/architecture", "/5g-architecture"):
         page = client.get(route)
-        assert page.status_code == 200 and b"5G Architecture" in page.data
+        assert page.status_code == 200 and b"5G SA Architecture" in page.data
