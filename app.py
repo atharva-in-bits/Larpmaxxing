@@ -16,6 +16,7 @@ from database import db
 from detection.classifier import LEVELS, validate_thresholds
 from detection.engine import DetectionEngine, fingerprint
 from detection.rules import CATEGORY_LABELS
+from simulator.network_5g import SimulationManager
 from simulator.scenarios import SCENARIOS
 
 
@@ -23,6 +24,7 @@ def create_app(db_path=None):
     app = Flask(__name__)
     app.config["DB_PATH"] = db_path or config.DB_PATH
     db.init_db(app.config["DB_PATH"])
+    sim_manager = SimulationManager()
 
     def conn_ctx():
         return db.session(app.config["DB_PATH"])
@@ -103,6 +105,100 @@ def create_app(db_path=None):
         return jsonify({"results": [{k: r[k] for k in ("score", "classification", "indicators", "categories")}
                                     for r in results],
                         "cells": cells, "total_ms": round(total_ms, 3)})
+
+    def _sim_id(body=None):
+        if isinstance(body, dict) and body.get("sim_id"):
+            return str(body["sim_id"])
+        return request.args.get("sim_id") or "default"
+
+    def _get_or_create_sim(sim_id):
+        with conn_ctx() as conn:
+            reg = db.load_registry(conn)
+            cfg = db.get_detection_config(conn)
+        return sim_manager.get_or_create(sim_id, reg, cfg)
+
+    @app.post("/api/live/sim/start")
+    def live_sim_start():
+        body = request.get_json(silent=True) or {}
+        sim_id = _sim_id(body)
+        seed = body.get("seed")
+        if seed is not None:
+            try:
+                seed = int(seed)
+            except (TypeError, ValueError):
+                return jsonify({"error": "seed must be an integer"}), 400
+        with conn_ctx() as conn:
+            reg = db.load_registry(conn)
+            cfg = db.get_detection_config(conn)
+        sim = sim_manager.start(sim_id, reg, cfg, seed=seed)
+        if any(k in body for k in ("suci", "block2g", "detect")):
+            sim.set_defences(suci=body.get("suci"), block2g=body.get("block2g"), detect=body.get("detect"))
+        snap = sim.snapshot(since_log_seq=0)
+        snap["sim_id"] = sim_id
+        return jsonify(snap)
+
+    @app.post("/api/live/sim/step")
+    def live_sim_step():
+        body = request.get_json(silent=True) or {}
+        sim_id = _sim_id(body)
+        try:
+            dt = float(body.get("dt", 0.2))
+        except (TypeError, ValueError):
+            return jsonify({"error": "dt must be numeric"}), 400
+        since_log_seq = int(body.get("since_log_seq", 0) or 0)
+        sim = _get_or_create_sim(sim_id)
+        sim.step(dt)
+        snap = sim.snapshot(since_log_seq=since_log_seq)
+        snap["sim_id"] = sim_id
+        return jsonify(snap)
+
+    @app.post("/api/live/sim/fake")
+    def live_sim_fake():
+        body = request.get_json(silent=True) or {}
+        sim_id = _sim_id(body)
+        action = body.get("action", "launch")
+        since_log_seq = int(body.get("since_log_seq", 0) or 0)
+        sim = _get_or_create_sim(sim_id)
+        if action == "launch":
+            sim.launch_fake(
+                attack=body.get("attack", "imsi"),
+                clone=bool(body.get("clone", True)),
+                boost=float(body.get("boost", 25.0)),
+            )
+        elif action == "remove":
+            sim.remove_fake()
+        elif action == "update":
+            sim.update_fake(
+                x=body.get("x"),
+                y=body.get("y"),
+                boost=body.get("boost"),
+                moved=bool(body.get("moved", False)),
+            )
+        else:
+            return jsonify({"error": f"unknown action '{action}'"}), 400
+        snap = sim.snapshot(since_log_seq=since_log_seq)
+        snap["sim_id"] = sim_id
+        return jsonify(snap)
+
+    @app.post("/api/live/sim/config")
+    def live_sim_config():
+        body = request.get_json(silent=True) or {}
+        sim_id = _sim_id(body)
+        since_log_seq = int(body.get("since_log_seq", 0) or 0)
+        sim = _get_or_create_sim(sim_id)
+        sim.set_defences(suci=body.get("suci"), block2g=body.get("block2g"), detect=body.get("detect"))
+        snap = sim.snapshot(since_log_seq=since_log_seq)
+        snap["sim_id"] = sim_id
+        return jsonify(snap)
+
+    @app.get("/api/live/sim/state")
+    def live_sim_state():
+        sim_id = _sim_id()
+        since_log_seq = request.args.get("since_log_seq", 0, type=int)
+        sim = _get_or_create_sim(sim_id)
+        snap = sim.snapshot(since_log_seq=since_log_seq)
+        snap["sim_id"] = sim_id
+        return jsonify(snap)
 
     # --------------------------------------------------------------- metadata
     @app.get("/api/health")
